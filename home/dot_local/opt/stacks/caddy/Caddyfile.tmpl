@@ -14,32 +14,32 @@
     }
 }
 
-http://:3001 {
+uptime.fabiosouzadev.mywire.org, http://:3001 {
     import common
     reverse_proxy uptime-kuma:3001
 }
 
-qdrant.fabiosouzadev.ooguy.com, http://:6333 {
+qdrant.fabiosouzadev.mywire.org, qdrant.fabiosouzadev.ooguy.com, http://:6333 {
     import common
     reverse_proxy qdrant:6333
 }
 
-matrix-fabiosouzadev.duckdns.org, http://:8008 {
+matrix.fabiosouzadev.mywire.org, matrix-fabiosouzadev.duckdns.org, http://:8008 {
     import common
     reverse_proxy synapse:8008
 }
 
-chat-fabiosouzadev.duckdns.org, http://:8084 {
+chat.fabiosouzadev.mywire.org, chat-fabiosouzadev.duckdns.org, http://:8084 {
     import common
     reverse_proxy openwebui:8080
 }
 
-ok.fabiosouzadev.ooguy.com, notes-fabiosouzadev.duckdns.org, http://:8085 {
+ok.fabiosouzadev.mywire.org, ok.fabiosouzadev.ooguy.com, notes-fabiosouzadev.duckdns.org, http://:8085 {
     import common
     reverse_proxy openknowledge:8080
 }
 
-hermes-api.fabiosouzadev.ooguy.com, http://:8642 {
+hermes-api.fabiosouzadev.mywire.org, hermes-api.fabiosouzadev.ooguy.com, http://:8642 {
     import common
     reverse_proxy hermes:8642 {
         transport http {
@@ -50,7 +50,7 @@ hermes-api.fabiosouzadev.ooguy.com, http://:8642 {
 }
 
 
-hermes.fabiosouzadev.ooguy.com, http://:9119 {
+hermes.fabiosouzadev.mywire.org, hermes.fabiosouzadev.ooguy.com, http://:9119 {
     import common
     reverse_proxy hermes:9119
 }
@@ -60,12 +60,12 @@ hindsight.fabiosouzadev.mywire.org, hindsight-fabiosouzadev.publicvm.com, hindsi
     reverse_proxy hindsight:9999
 }
 
-omniroute.fabiosouzadev.ooguy.com, omniroute-fabiosouzadev.duckdns.org, http://:20128 {
+omniroute-api.fabiosouzadev.mywire.org, http://:20128 {
     import common
     reverse_proxy omniroute:20128
 }
 
-http://:20129 {
+omniroute.fabiosouzadev.mywire.org, omniroute.fabiosouzadev.ooguy.com, omniroute-fabiosouzadev.duckdns.org, http://:20129 {
     import common
 
     # reverse_proxy omniroute:20129 {
