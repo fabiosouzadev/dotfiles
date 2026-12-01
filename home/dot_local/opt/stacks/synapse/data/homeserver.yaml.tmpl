@@ -17,8 +17,8 @@
 {{ $macaroonSecretKey := joinPath .chezmoi.sourceDir "dot_local" "opt" "stacks" "synapse" "encrypted_macaroon-secret-key.txt.asc" -}}
 {{ $formSecretKey := joinPath .chezmoi.sourceDir "dot_local" "opt" "stacks" "synapse" "encrypted_form-secret-key.txt.asc" -}}
 # Server identity
-server_name: "matrix-fabiosouzadev.duckdns.org"
-public_baseurl: "https://matrix-fabiosouzadev.duckdns.org/"
+server_name: "matrix.fabiosouzadev.mywire.org"
+public_baseurl: "https://matrix.fabiosouzadev.mywire.org/"
 
 # Listeners
 pid_file: /data/homeserver.pid
@@ -46,7 +46,7 @@ database:
     cp_max: 10
 
 # Logging configuration
-log_config: "/data/matrix-fabiosouzadev.duckdns.org.log.config"
+log_config: "/data/matrix.fabiosouzadev.mywire.org.log.config"
 
 # Media storage
 media_store_path: /data/media_store
@@ -61,7 +61,8 @@ max_upload_size: 50M
 report_stats: false
 macaroon_secret_key: {{ include $macaroonSecretKey | decrypt | trim }}
 form_secret: {{ include $formSecretKey | decrypt | trim }}
-signing_key_path: "/data/matrix-fabiosouzadev.duckdns.org.signing.key"
+#signing_key_path: "/data/matrix-fabiosouzadev.duckdns.org.signing.key"
+signing_key_path: "/data/matrix.fabiosouzadev.mywire.org.signing.key"
 trusted_key_servers:
   - server_name: "matrix.org"
 
