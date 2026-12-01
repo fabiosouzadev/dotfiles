@@ -24,12 +24,12 @@ Fonte: `docs/pontos-de-atencao.md` (ID original entre parênteses).
 
 ### `chezmoi apply` e scripts (APPLY)
 
-- [ ] **APPLY-01**: `chezmoi apply` renderiza o instalador do Ollama em modo root no Linux pessoal (`.features.ollama.environments`) (A4)
-- [ ] **APPLY-02**: `chezmoi apply` renderiza `termux.zsh.tmpl` no Termux sem chave inexistente (A5)
-- [ ] **APPLY-03**: Composio e ferramentas com flag `multiplexer` são instalados quando a flag está ligada (`:=` → `=` em `590-install-ai-tools`) (M2)
-- [ ] **APPLY-04**: Reinstalar o Ollama em modo user preserva `~/.ollama/models` e a chave de identidade (M4)
-- [ ] **APPLY-05**: Fixar a versão do Ollama no macOS não quebra o template (`.features.ollama.version`) (B7)
-- [ ] **APPLY-06**: `script_is_instivo` fica desativado como legado (nunca passa; o comportamento é intencional e está documentado no próprio guard), e `script_arch_based_only` tem comportamento intencional e documentado para Arch puro
+- [x] **APPLY-01**: `chezmoi apply` renderiza o instalador do Ollama em modo root no Linux pessoal (`.features.ollama.environments`) (A4)
+- [x] **APPLY-02**: `chezmoi apply` renderiza `termux.zsh.tmpl` no Termux sem chave inexistente (A5)
+- [x] **APPLY-03**: Composio e ferramentas com flag `multiplexer` são instalados quando a flag está ligada (`:=` → `=` em `590-install-ai-tools`) (M2)
+- [x] **APPLY-04**: Reinstalar o Ollama em modo user preserva `~/.ollama/models` e a chave de identidade (M4)
+- [x] **APPLY-05**: Fixar a versão do Ollama no macOS não quebra o template (`.features.ollama.version`) (B7)
+- [x] **APPLY-06**: `script_is_instivo` fica desativado como legado (nunca passa; o comportamento é intencional e está documentado no próprio guard), e `script_arch_based_only` tem comportamento intencional e documentado para Arch puro
 
 ### Backup e recuperação (BKP)
 
@@ -44,7 +44,7 @@ Fonte: `docs/pontos-de-atencao.md` (ID original entre parênteses).
 - [ ] **REL-02**: Imagens e ferramentas com versão fixa: `ollama/ollama`, Ollama nativo, `caddy`, ferramentas do mise e `@inkeep/open-knowledge` no Dockerfile (M5)
 - [ ] **REL-03**: OmniRoute tem uma única fonte de versão lida pelo compose; Dockerfile órfão e referências antigas removidos (M6)
 - [x] **REL-04**: Instaladores de Ollama, lazygit, atuin e glab descobrem a versão sem `grep`/`sed` frágil, falham com mensagem clara, e o glab funciona no macOS (M7)
-- [ ] **REL-05**: CI renderiza os templates por perfil (Linux, VPS, macOS, Termux) com dados simulados, roda `shellcheck` nos scripts renderizados e `docker compose config` nas stacks (M8)
+- [x] **REL-05**: CI renderiza os templates por perfil (Linux, VPS, macOS, Termux) com dados simulados, roda `shellcheck` nos scripts renderizados e `docker compose config` nas stacks (M8)
 - [ ] **REL-06**: Uptime Kuma tem monitores de disco e memória, e o healthcheck do Hindsight está ativo (B10)
 
 ### Higiene (HYG)
@@ -87,12 +87,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEC-01 | Phase 2 | Pending |
 | SEC-02 | Phase 2 | Pending |
 | SEC-03 | Phase 3 | Pending |
-| APPLY-01 | Phase 1 | Pending |
-| APPLY-02 | Phase 1 | Pending |
-| APPLY-03 | Phase 1 | Pending |
-| APPLY-04 | Phase 1 | Pending |
-| APPLY-05 | Phase 1 | Pending |
-| APPLY-06 | Phase 1 | Pending |
+| APPLY-01 | Phase 1 | Complete |
+| APPLY-02 | Phase 1 | Complete |
+| APPLY-03 | Phase 1 | Complete |
+| APPLY-04 | Phase 1 | Complete |
+| APPLY-05 | Phase 1 | Complete |
+| APPLY-06 | Phase 1 | Complete |
 | BKP-01 | Phase 3 | Pending |
 | BKP-02 | Phase 3 | Pending |
 | BKP-03 | Phase 3 | Pending |
@@ -101,7 +101,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REL-02 | Phase 4 | Pending |
 | REL-03 | Phase 4 | Pending |
 | REL-04 | Phase 1 | Complete |
-| REL-05 | Phase 1 | Pending |
+| REL-05 | Phase 1 | Complete |
 | REL-06 | Phase 3 | Pending |
 | HYG-01 | Phase 2 | Pending |
 | HYG-02 | Phase 4 | Pending |
