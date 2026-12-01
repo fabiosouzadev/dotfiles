@@ -1,7 +1,7 @@
 {{- $hindsight_key := joinPath .chezmoi.sourceDir "dot_keys" "encrypted_hindsight-key.txt.asc" -}}
 {
   "serverMode": "self-hosted",
-  "apiUrl": "http://193.123.97.209:8888",
+  "apiUrl": "http://hindsight-fabiosouzadev.publicvm.com",
   "apiToken": "{{ include $hindsight_key | decrypt | trim }}",
   "dynamicBankId": true,
   "bankIdTemplate": "coding-agent::{gitProject}",
