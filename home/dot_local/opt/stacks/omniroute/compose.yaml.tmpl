@@ -16,15 +16,21 @@ services:
       - NODE_ENV=production
       # Configs
       - DATA_DIR=/app/data
-      - API_PORT=20128
-      - DASHBOARD_PORT=20129
+      - PORT=20128
+      - DASHBOARD_PORT=20128
+      - PROD_DASHBOARD_PORT=20128
+      - API_PORT=20129
+      - PROD_API_PORT=20129
       - API_HOST=0.0.0.0
       - LIVE_WS_PORT=20132
-      - LIVE_WS_HOST=0.0.0.0
-      - LIVE_WS_ALLOWED_HOSTS=localhost,omniroute,127.0.0.1,193.123.97.209,omniroute-fabiosouzadev.duckdns.org,omniroute.fabiosouzadev.mywire.org
-      - OMNIROUTE_PUBLIC_BASE_URL=https://omniroute-api.fabiosouzadev.mywire.org
+      - OMNIROUTE_ENABLE_LIVE_WS=true
+      - LIVE_WS_ALLOWED_HOSTS=localhost,omniroute,127.0.0.1,193.123.97.209,https://omniroute-fabiosouzadev.duckdns.org,https://omniroute.fabiosouzadev.mywire.org
+      - BASE_URL=http://127.0.0.1:20128
+      - OMNIROUTE_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
       - NEXT_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
-      # - CHATGPT_WEB_CODEX_CDP_URL=http://chatgpt-web-codex-browser:9223
+      - CORS_ORIGIN=https://omniroute.fabiosouzadev.mywire.org
+      - ENABLE_TLS_FINGERPRINT=true
+      - CLI_COMPAT_ALL=1
       # Security
       - REQUIRE_API_KEY=true
       - ALLOW_API_KEY_REVEAL=true
@@ -54,8 +60,8 @@ services:
       - ARENA_ELO_SYNC_INTERVAL=43200
       - ARENA_ELO_SYNC_ENABLED=false #Erro nesta versão
       #### RAM
-      - OMNIROUTE_MEMORY_MB=8192
-      - NODE_OPTIONS=--max-old-space-size=8192
+      - OMNIROUTE_MEMORY_MB=512
+      - NODE_OPTIONS=--max-old-space-size=512
       #Rate limit
       - RATE_LIMIT_MAX_WAIT_MS=600000 #15000
       #Healthcheck
