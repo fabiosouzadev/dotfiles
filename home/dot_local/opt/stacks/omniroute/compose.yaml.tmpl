@@ -16,15 +16,15 @@ services:
       - NODE_ENV=production
       # Configs
       - DATA_DIR=/app/data
-      - DASHBOARD_PORT=20128
-      - API_PORT=20129
+      - API_PORT=20128
+      - DASHBOARD_PORT=20129
       - API_HOST=0.0.0.0
       - LIVE_WS_PORT=20132
       - LIVE_WS_HOST=0.0.0.0
-      - LIVE_WS_ALLOWED_HOSTS=localhost,omniroute,127.0.0.1,193.123.97.209,omniroute-fabiosouzadev.duckdns.org
+      - LIVE_WS_ALLOWED_HOSTS=localhost,omniroute,127.0.0.1,193.123.97.209,omniroute-fabiosouzadev.duckdns.org,omniroute.fabiosouzadev.mywire.org
       # - OMNIROUTE_PUBLIC_BASE_URL=http://193.123.97.209:20128
-      - OMNIROUTE_PUBLIC_BASE_URL=https://omniroute-fabiosouzadev.duckdns.org
-      - NEXT_PUBLIC_BASE_URL=https://omniroute-fabiosouzadev.duckdns.org
+      - OMNIROUTE_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
+      - NEXT_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
       # - CHATGPT_WEB_CODEX_CDP_URL=http://chatgpt-web-codex-browser:9223
       # Security
       - REQUIRE_API_KEY=true
