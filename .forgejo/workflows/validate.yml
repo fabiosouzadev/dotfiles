@@ -41,6 +41,9 @@ jobs:
       - name: Validate templates
         run: bash ci/render.sh gate
 
+      - name: Regressões (A4, A5, M2, M4, B7…)
+        run: bash ci/check-regressions.sh
+
   compose:
     runs-on: codeberg-small
     timeout-minutes: 5

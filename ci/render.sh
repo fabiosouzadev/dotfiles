@@ -71,7 +71,9 @@ render_one() {
   # Precisa de um work dir temporário
   local work
   work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
+  # ${work:-}: o trap EXIT dispara depois que o `local` já saiu de escopo,
+  # e com `set -u` um `$work` cru abortaria o script no fim.
+  trap 'rm -rf "${work:-}"' EXIT
 
   local base="$work/base.yaml"
   local state="$work/state.boltdb"
@@ -115,7 +117,7 @@ render_one() {
     --no-tty \
     --override-data-file "$CI_PROFILES_DIR/$profile.yaml" \
     "${override_args[@]+"${override_args[@]}"}" \
-    execute-template < "$stubbed" 2>"$work/err"; then
+    execute-template < "$stubbed" > "$work/dest" 2>"$work/err"; then
     echo "RENDER FAIL [$profile] $(realpath --relative-to="$SOURCE_ROOT" "$source_path"): $(head -1 "$work/err")" >&2
     rm -rf "$work"
     return 1
@@ -135,7 +137,7 @@ cmd_base_config() {
   local out="$1"
   local work
   work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
+  trap 'rm -rf "${work:-}"' EXIT
 
   if ! generate_base_config "$out" "$work/state.boltdb"; then
     rm -rf "$work"
@@ -190,7 +192,7 @@ cmd_gate() {
   local work
   work=$(mktemp -d)
   if [ -z "$CI_KEEP_WORK" ]; then
-    trap 'rm -rf "$work"' EXIT
+    trap 'rm -rf "${work:-}"' EXIT
   else
     echo "WORK DIR: $work" >&2
   fi
@@ -492,7 +494,7 @@ cmd_drift() {
 
   local work
   work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
+  trap 'rm -rf "${work:-}"' EXIT
 
   local base="$work/base.yaml"
   local state="$work/state.boltdb"
