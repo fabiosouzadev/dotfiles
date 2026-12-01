@@ -91,7 +91,10 @@ export FAKE_CURL_MODE
 HELPER_SRC="$WORK/helpers.sh"
 tr -d '\r' < home/.chezmoitemplates/common/script_helper > "$HELPER_SRC"
 if [ -f home/.chezmoitemplates/common/script_release_helpers ]; then
-  tr -d '\r' < home/.chezmoitemplates/common/script_release_helpers >> "$HELPER_SRC"
+  # O partial abre com um comentário Go ({{/* ... */}}). Ele é template, não
+  # shell: sourcear o arquivo cru quebra o bash na primeira linha do bloco.
+  tr -d '\r' < home/.chezmoitemplates/common/script_release_helpers \
+    | sed '/^{{\/\*/,/^\*\/}}/d' >> "$HELPER_SRC"
 else
   echo "FAIL 0 setup: script_release_helpers missing" >&2
   echo "RELEASE HELPERS FAILED (failed=1)" >&2

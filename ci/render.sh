@@ -441,15 +441,17 @@ cmd_gate() {
 
         if [ $should_shellcheck -eq 1 ] && [ -s "$rendered_file" ] && grep -q '[^[:space:]]' "$rendered_file"; then
           shellchecked=$((shellchecked + 1))
-          if ! "$SHELLCHECK" --shell=bash --severity=warning --format=gcc "$rendered_file" 2>&1 | \
+          # Captura a saída antes de testar: sob `set -o pipefail`, o exit
+          # non-zero do shellcheck faria `! shellcheck | grep -q .` ser sempre
+          # verdadeiro e nenhum finding seria contado (o gate ficava cego).
+          local sc_out=""
+          sc_out=$("$SHELLCHECK" --shell=bash --severity=warning --format=gcc "$rendered_file" 2>&1 || true)
+          if [ -n "$sc_out" ]; then
             while IFS= read -r finding; do
               if [ -n "$finding" ]; then
                 echo "SHELLCHECK [$profile] $rel_source: $finding"
               fi
-            done | grep -q .; then
-            # Nenhum finding
-            :
-          else
+            done <<< "$sc_out"
             shellcheck_failures=$((shellcheck_failures + 1))
           fi
         fi
