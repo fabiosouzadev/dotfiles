@@ -215,7 +215,10 @@ chezmoi execute-template < arquivo.tmpl      # renderizar um template isolado
 chezmoi data                                 # ver perfil, flags e dados calculados
 chezmoi apply --dry-run --verbose            # simular o apply
 chezmoi state delete-bucket --bucket=scriptState   # forçar run_once_ a rodar de novo
+bash ci/bootstrap-tools.sh && bash ci/render.sh gate   # o mesmo gate do CI, em todos os perfis
 ```
+
+O CI (Forgejo Actions no Codeberg, `.forgejo/workflows/validate.yml`) roda esse gate, as checagens de regressão e o `docker compose config` a cada push na `main`; os detalhes estão em [docs/convencoes-e-testes.md](docs/convencoes-e-testes.md).
 
 Convenções:
 

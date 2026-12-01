@@ -204,12 +204,12 @@ um script depende de outro, coloque a dependência na fase `before` ou
 faça o script verificar o pré-requisito (como o `590` faz com o `mise`
 via `common/script_eval_mise`).
 
-Hoje há 51 scripts:
+Hoje há 50 scripts:
 
 | Pasta | Qtde | Exemplos |
 |-------|------|----------|
 | `linux/` | 24 | kernels, zram, drivers, paru, Nix, WM, nvim/tmux compilados, Ollama, IDEA, VPN |
-| `unix/` | 11 | mise, CodeRabbit, Spec Kit, Cursor CLI, glab, lazygit, WakaTime, atuin, Tailscale, IA, repos |
+| `unix/` | 10 | mise, Spec Kit, Cursor CLI, glab, lazygit, WakaTime, atuin, Tailscale, IA, repos |
 | `darwin/` | 5 | MacPorts, Homebrew, tmux, Ollama, IDEA |
 | `vps/` | 4 | Dockge, Caddy, agentmemory, Camofox |
 | `windows/` | 4 | winget, Scoop, glab, IDEA (PowerShell) |
@@ -239,7 +239,10 @@ exit 0
 Alguns detalhes dos guards que não são óbvios:
 
 - `linux/script_arch_based_only` aceita apenas `osid` contendo
-  `endeavouros` ou `cachyos`; Arch "puro" (`linux-arch`) não passa.
+  `endeavouros` ou `cachyos`; Arch "puro" (`linux-arch`) não passa de
+  propósito: os scripts protegidos dependem do `[multilib]` habilitado e
+  de um helper de AUR que EndeavourOS e CachyOS já trazem; o motivo está
+  no próprio guard.
 - `workplace/script_is_vps` e `script_is_not_vps` imprimem uma mensagem
   com `info` antes de sair; por isso precisam vir depois de
   `common/script_helper`.
@@ -347,20 +350,15 @@ quem decide subir é você.
 
 Inconsistências encontradas no código ao escrever este documento:
 
-- `workplace/script_is_instivo` compara `workplace` com `Instivo`, mas o
-  template só atribui `Zup` ou `Itau`. Na prática os scripts que dependem
-  dele (`linux/554-install-openvpn3`, `linux/655-configure-vpn-instivo`,
-  `unix/515-install-coderabbit-cli`) sempre saem sem fazer nada.
+- `workplace/script_is_instivo` é legado: compara `workplace` com
+  `Instivo`, mas o template só atribui `Zup`, `Itau` ou vazio, então ele
+  nunca passa — de propósito (fase 1, D-01). Os scripts que dependem dele
+  (`linux/554-install-openvpn3` e `linux/655-configure-vpn-instivo`)
+  seguem no repositório desativados.
 - `common/caddyfile_hermes.tmpl` define o bloco `caddyfile/hermes` usando
   `features.ai.hermes.dashboard.*`, que não existe nos dados (o Hermes
   está em `features.hermes`). O bloco também não é chamado por nenhum
   arquivo.
-- Os scripts de Ollama leem `features.ollama.*`, mas em dois pontos usam
-  `features.ai.ollama.*` (a versão fixa no macOS e as variáveis do
-  override do systemd no Linux), que não está definido.
-- No `590-install-ai-tools`, os ramos `multiplexer` (grupo npm) e
-  `composio.install` usam `:=` em vez de `=`, o que cria uma variável nova
-  e deixa a flag original em `false`.
 - `.chezmoiignore.tmpl` ignora `.config/dusnt/**` no bloco `omarchy`
   (provável erro de digitação de `dunst`).
 - Os comentários de `hermes-sync` e `omniroute-sync` falam em "age", mas

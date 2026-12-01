@@ -52,7 +52,7 @@ Os scripts que precisam do runtime do mise incluem o template `common/script_eva
 | Termux | `pkg` | `home/.chezmoidata/termux/data.yaml` | `termux/run_once_before_099-termux-base-packages.sh.tmpl` |
 | Linux (opcional) | Nix | — | `linux/run_once_before_207-install-nix.sh.tmpl` |
 
-Atenção: o guard `linux/script_arch_based_only` só aceita `osid` contendo `endeavouros` ou `cachyos`. Um Arch "puro" (`linux-arch`) **não** passa por esse guard.
+Atenção: o guard `linux/script_arch_based_only` só aceita `osid` contendo `endeavouros` ou `cachyos`. Um Arch "puro" (`linux-arch`) **não** passa por esse guard de propósito: os scripts protegidos dependem do `[multilib]` habilitado e de um helper de AUR que EndeavourOS e CachyOS já trazem; o motivo está no próprio guard.
 
 ### Ferramentas instaladas fora dos gerenciadores
 
@@ -60,7 +60,6 @@ Várias CLIs são baixadas direto do upstream por scripts em `home/.chezmoiscrip
 
 | Ferramenta | Origem | Script |
 |------------|--------|--------|
-| CodeRabbit CLI | `curl` do instalador oficial | `run_once_after_515-install-coderabbit-cli.sh.tmpl` |
 | Spec Kit (`specify-cli`) | `uv tool install` a partir de `github/spec-kit` | `run_once_after_521-install-speckit-github-cli.sh.tmpl` |
 | Cursor CLI | `curl` do instalador oficial | `run_once_after_524-install-cursor-cli.sh.tmpl` |
 | glab | release do GitLab | `run_once_after_528-install-glab.sh.tmpl` (e `.ps1` no Windows) |
@@ -108,8 +107,6 @@ Cada entrada tem um `feature_flag` que aponta para `features.ai.*` no mesmo arqu
 | `composio.install` | composio |
 
 Três métodos de instalação: `npm` (`npm install -g`), `curl` (pipe para o shell indicado) e `github` (clone em `~/.local/src/<nome>`). A chave opcional `block_on_workplace` impede a instalação em uma máquina de trabalho específica (ex.: `bobibm` bloqueado em `Zup`). Ferramentas com `completions_cmd` geram completions em `~/.local/share/zsh/site-functions/`.
-
-> Limitação conhecida: para `multiplexer` (bloco npm) e `composio.install`, o script usa `:=` dentro de um `{{ if }}`, o que cria uma variável nova no escopo do bloco em vez de reatribuir `$featureEnabled`. Na prática essas entradas nunca são instaladas por esse caminho. Veja [convenções](convencoes-e-testes.md#armadilhas-de-template).
 
 ### Ollama
 
