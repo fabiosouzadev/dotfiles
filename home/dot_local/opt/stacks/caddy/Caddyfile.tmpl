@@ -14,12 +14,12 @@
     }
 }
 
-monitoring-fabiosouzadev.duckdns.org, http://:3001 {
+http://:3001 {
     import common
     reverse_proxy uptime-kuma:3001
 }
 
-http://:6333 {
+qdrant.fabiosouzadev.ooguy.com,http://:6333 {
     import common
     reverse_proxy qdrant:6333
 }
@@ -34,12 +34,12 @@ chat-fabiosouzadev.duckdns.org, http://:8084 {
     reverse_proxy openwebui:8080
 }
 
-notes-fabiosouzadev.duckdns.org, http://:8085 {
+ok.fabiosouzadev.ooguy.com, notes-fabiosouzadev.duckdns.org, http://:8085 {
     import common
     reverse_proxy openknowledge:8080
 }
 
-http://:8642 {
+hermes-api.fabiosouzadev.ooguy.com, http://:8642 {
     import common
     reverse_proxy hermes:8642 {
         transport http {
@@ -50,12 +50,12 @@ http://:8642 {
 }
 
 
-http://:9119 {
+hermes.fabiosouzadev.ooguy.com, http://:9119 {
     import common
     reverse_proxy hermes:9119
 }
 
-hindsight.fabiosouzadev.remotewire.net, hindsight.fabiosouzadev.ooguy.com, hindsight-fabiosouzadev.remotewire.net, http://:9999 {
+hindsight.fabiosouzadev.publicvm.com, hindsight.fabiosouzadev.remotewire.net, hindsight.fabiosouzadev.ooguy.com, http://:9999 {
     import common
     reverse_proxy hindsight:9999
 }
