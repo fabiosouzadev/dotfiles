@@ -29,7 +29,7 @@ Fonte: `docs/pontos-de-atencao.md` (ID original entre parênteses).
 - [ ] **APPLY-03**: Composio e ferramentas com flag `multiplexer` são instalados quando a flag está ligada (`:=` → `=` em `590-install-ai-tools`) (M2)
 - [ ] **APPLY-04**: Reinstalar o Ollama em modo user preserva `~/.ollama/models` e a chave de identidade (M4)
 - [ ] **APPLY-05**: Fixar a versão do Ollama no macOS não quebra o template (`.features.ollama.version`) (B7)
-- [ ] **APPLY-06**: `script_is_instivo` passa quando o contexto Instivo está ativo, e `script_arch_based_only` tem comportamento intencional e documentado para Arch puro
+- [ ] **APPLY-06**: `script_is_instivo` fica desativado como legado (nunca passa; o comportamento é intencional e está documentado no próprio guard), e `script_arch_based_only` tem comportamento intencional e documentado para Arch puro
 
 ### Backup e recuperação (BKP)
 

@@ -13,6 +13,8 @@ peças se conectam no `apply`, veja [arquitetura.md](arquitetura.md).
 |---------|-------|
 | `.chezmoiroot` | contém `home`; faz o chezmoi usar `home/` como source state |
 | `home/` | source state: tudo que é aplicado em `~` (250 arquivos) |
+| `ci/` | scripts e perfis simulados do CI (não aplicados em `~`) |
+| `.forgejo/workflows/` | workflow do Forgejo Actions (CI no Codeberg) |
 | `docs/` | esta documentação |
 | `.planning/codebase/` | mapeamento do código usado pelo fluxo GSD (em inglês) |
 | `README.md` | visão geral e uso |
@@ -107,6 +109,7 @@ Três scripts de Linux não têm `.sh` no nome
 │   ├── script_is_not_headless           sai sem GUI
 │   ├── script_eval_mise                 ativa o mise (shims) se existir
 │   ├── script_validate_completions_path cria as pastas de completion zsh/bash
+│   ├── script_release_helpers          descoberta de versão (jq) para os instaladores
 │   └── caddyfile_hermes.tmpl            bloco Caddy do Hermes (não usado hoje)
 ├── darwin/script_darwin_only
 ├── linux/
@@ -117,7 +120,7 @@ Três scripts de Linux não têm `.sh` no nome
 └── workplace/
     ├── script_is_vps / script_is_not_vps
     ├── script_is_zup / script_is_not_zup
-    └── script_is_instivo
+    └── script_is_instivo                  legado, nunca passa
 ```
 
 ---

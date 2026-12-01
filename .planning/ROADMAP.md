@@ -26,7 +26,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Success Criteria** (what must be TRUE):
   1. `chezmoi execute-template` do instalador do Ollama em modo root (Linux pessoal) e do `termux.zsh.tmpl` (Termux) termina sem `map has no entry for key`, e fixar `features.ollama.version` numa versão específica também renderiza o instalador do macOS.
   2. Com `features.hermes.composio.enabled: true` o apply instala o Composio (e as ferramentas com flag `multiplexer`, quando ligada), e reinstalar o Ollama em modo user mantém `~/.ollama/models` e a chave de identidade.
-  3. Um script protegido por `script_is_instivo` roda quando o contexto Instivo está ativo, e o comportamento de `script_arch_based_only` em Arch puro é intencional e está documentado no próprio guard.
+  3. O guard `script_is_instivo` está documentado no próprio arquivo como legado que nunca passa (os scripts que dependem dele seguem no repositório, desativados), e o comportamento de `script_arch_based_only` em Arch puro é intencional e está documentado no próprio guard.
   4. Os instaladores de Ollama, lazygit, atuin e glab descobrem a versão sem `grep`/`sed` frágil, abortam com mensagem clara quando a consulta falha, e o glab instala no macOS.
   5. Cada push no Codeberg dispara um CI que renderiza os templates dos perfis Linux, VPS, macOS e Termux com dados simulados, roda `shellcheck` nos scripts renderizados e `docker compose config` nas stacks, e falha se um bug como A4 ou A5 voltar.
 **Plans:** 3/6 plans executed
