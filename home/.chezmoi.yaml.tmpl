@@ -188,11 +188,18 @@ Headless:
   "niri"           (dict "enabled" (not $isVps))
 
   "ollama"         (dict
-    "install"      (not $isVps)
+    "install"      false
     "mode"         $ollamaMode
   )
 
 -}}
+
+{{- /* 
+"ollama"         (dict
+    "install"      (not $isVps)
+    "mode"         $ollamaMode
+  )
+*/ -}}
 
 {{- /* GPG Program */ -}}
 {{- $gpgProgram := "" -}}
@@ -289,7 +296,7 @@ gpg:
 
 diff:
   format: git
-  pager: $pager
+  pager: delta
 
 # -*-mode:sh-*- vim:ft=yaml.gotexttmpl
 # vim: filetype=yaml

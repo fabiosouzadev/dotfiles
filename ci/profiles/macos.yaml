@@ -44,6 +44,6 @@ features:
   rtl8821ce: {install: false}
   i3: {enabled: true}
   niri: {enabled: true}
-  ollama: {install: true, mode: user}
+  ollama: {install: false, mode: user}
 gpg:
   program: /opt/homebrew/bin/gpg
