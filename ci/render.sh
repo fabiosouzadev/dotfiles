@@ -248,6 +248,11 @@ cmd_gate() {
   local total_drift_failures=0
   local any_only_matched=0
 
+  # Config vazio para renderizar a fixture sem a base config
+  # (usar /dev/null quebra no chezmoi nativo do Windows: "invalid config: //./nul")
+  local empty_config="$work/empty.yaml"
+  echo "{}" > "$empty_config"
+
   # Drift check para profiles selecionados
   for profile in "${profiles[@]}"; do
     local drift_errors=0
@@ -259,7 +264,7 @@ cmd_gate() {
 
       # Renderiza com fixture
       local keys_fixture
-      keys_fixture=$(chezmoi --config /dev/null --persistent-state "$state" --source "$SOURCE_ROOT" \
+      keys_fixture=$(chezmoi --config "$empty_config" --persistent-state "$state" --source "$SOURCE_ROOT" \
         --override-data-file "$CI_PROFILES_DIR/$profile.yaml" execute-template \
         "{{ keys .$section | sortAlpha | join \"\n\" }}" 2>/dev/null | tr -d '\r' || true)
 

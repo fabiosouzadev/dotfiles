@@ -1,3 +1,19 @@
+{{- /* Guard: aceita apenas EndeavourOS e CachyOS; Arch puro (osid `linux-arch`)
+   sai de propósito, com `exit 0`.
+   Motivos:
+   - linux/run_onchange_before_201-install-arch-packages instala `wine` a partir
+     de `packages.linux.arch.multilib`, e o Arch puro traz `[multilib]`
+     comentado no pacman.conf.
+   - Os passos de AUR assumem yay (já vem no EndeavourOS) ou paru
+     (linux/run_once_before_199-install-paru só instala paru no EndeavourOS).
+   Este guard protege linux/201, 214, 215 e 220.
+   O mesmo teste de `endeavouros`/`cachyos` está repetido inline em outros
+   scripts de linux/ e unix/ (busque por `endeavouros`); mudar a regra aqui
+   exige mudar aqueles também.
+   Consolidar esses testes num helper foi deixado para depois da fase 1: uma
+   chave nova em .chezmoi.yaml.tmpl exigiria `chezmoi init` em toda máquina
+   antes do próximo apply, e um partial tocaria cerca de 12 scripts sem
+   mudança de comportamento. */ -}}
 {{- if not (or (.settings.osid | lower | contains "endeavouros") (.settings.osid | lower | contains "cachyos")) }}
 exit 0
 {{- end }}

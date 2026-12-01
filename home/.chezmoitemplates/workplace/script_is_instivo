@@ -1,3 +1,11 @@
+{{- /* LEGADO (fase 1, D-01/D-02): guard mantido desativado de propósito.
+   O usuário não trabalha mais na Instivo, e home/.chezmoi.yaml.tmpl só atribui
+   "Zup", "Itau" ou vazio a `workplace` — esta condição nunca é falsa, então o
+   guard sempre renderiza `exit 0`.
+   Os scripts linux/run_once_after_554-install-openvpn3 e
+   linux/run_once_after_655-configure-vpn-instivo dependem deste guard e,
+   portanto, nunca rodam. É intencional: os scripts seguem no repositório
+   desativados e não devem ser reativados sem uma nova decisão. */ -}}
 {{ if not (eq .settings.workplace "Instivo") }}
 exit 0
 {{ end }}
