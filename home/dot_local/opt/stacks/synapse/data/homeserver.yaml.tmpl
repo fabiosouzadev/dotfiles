@@ -61,7 +61,6 @@ max_upload_size: 50M
 report_stats: false
 macaroon_secret_key: {{ include $macaroonSecretKey | decrypt | trim }}
 form_secret: {{ include $formSecretKey | decrypt | trim }}
-#signing_key_path: "/data/matrix-fabiosouzadev.duckdns.org.signing.key"
 signing_key_path: "/data/matrix.fabiosouzadev.mywire.org.signing.key"
 trusted_key_servers:
   - server_name: "matrix.org"
