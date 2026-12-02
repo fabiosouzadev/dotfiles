@@ -5,7 +5,7 @@
 
 **Date:** 2026-12-02
 **Phase:** 02-rede-da-vps-com-caddy-e-tailscale
-**Areas discussed:** What stays public, Tailnet panel URLs
+**Areas discussed:** What stays public, Tailnet panel URLs, Hindsight (follow-up)
 
 Gray areas offered but not selected: Client routes and domain; SSH and security list (left to Claude's discretion in CONTEXT.md).
 
@@ -93,6 +93,22 @@ Gray areas offered but not selected: Client routes and domain; SSH and security 
 | Keep raw VNC on tailnet | For a native VNC client, bound to the Tailscale IP only. | |
 
 **User's choice:** noVNC only.
+
+---
+
+## Hindsight (follow-up after the context was written)
+
+The user asked to use Hindsight for this project. Diagnosis: the bank `coding-agent::chezmoi` was empty because `apiUrl` (`https://hindsight.fabiosouzadev.mywire.org`) reaches the control plane (9999). Every `/v1/...` call returned an HTML 404, which the plugin treats as "empty", so writes were silently dropped.
+
+### Como seguimos com a correção do Hindsight?
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| Hotfix agora (Recomendado) | Change Caddyfile.tmpl so /v1/* goes to hindsight:8888, commit to main; the user runs chezmoi apply on the VPS and reloads Caddy; then validate and write the phase decisions to Hindsight. | |
+| Deixar para a fase 2 | Becomes the first item of the plan (NET-06) in /gsd-plan-phase 2; Hindsight keeps not recording until the phase is executed. | ✓ |
+| Endereço próprio para a API | New hindsight-api.<domain> pointing to 8888 and a new apiUrl in coding-agent.json.tmpl; needs chezmoi apply on every machine. | |
+
+**User's choice:** Deixar para a fase 2 — first item of the Phase 2 plan (CONTEXT.md D-09, D-10).
 
 ---
 
