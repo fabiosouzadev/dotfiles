@@ -2,17 +2,26 @@
 {
   "mcpServers": {
     "open-knowledge": {
-        "command": "node",
-        "args": ["C:\\Users\\FVSSTAO\\AppData\\Roaming\\npm\\node_modules\\@inkeep\\open-knowledge\\dist\\cli.mjs", "mcp", "--no-bundle-proxy"],
-        "env": {
-          "OK_BUNDLE_PROXY": "0",
-          "NODE_TLS_REJECT_UNAUTHORIZED": "0"
-        },
-        "transport": "stdio"
+      "command": "node",
+      "args": [
+        "C:\\Users\\FVSSTAO\\AppData\\Roaming\\npm\\node_modules\\@inkeep\\open-knowledge\\dist\\cli.mjs",
+        "mcp",
+        "--no-bundle-proxy"
+      ],
+      "env": {
+        "OK_BUNDLE_PROXY": "0",
+        "NODE_TLS_REJECT_UNAUTHORIZED": "0"
+      },
+      "transport": "stdio"
     },
     "iuclick": {
       "command": "npx",
-      "args": ["-y", "@ai-stack-fn7/mcp-servers@0.1.26", "iuclick", "--stdio"],
+      "args": [
+        "-y",
+        "@ai-stack-fn7/mcp-servers@0.1.26",
+        "iuclick",
+        "--stdio"
+      ],
       "env": {
         "NODE_TLS_REJECT_UNAUTHORIZED": "0",
         "npm_config_strict_ssl": "false",
@@ -24,10 +33,10 @@
       "transport": "stdio"
     },
     "bulk-metadata-edit": {
-        "url": "https://agent-gateway.prod.aws.cloud.ihf/v1/bulk-metadata-edit/mcp",
-        "transport": "http",
-        "oauthClientId": "{{ include $bulk_metadata_edit_key | decrypt | trim }}",
-        "oauthResource": ""
-      }
+      "url": "https://agent-gateway.prod.aws.cloud.ihf/v1/bulk-metadata-edit/mcp",
+      "transport": "http",
+      "oauthClientId": "{{ include $bulk_metadata_edit_key | decrypt | trim }}",
+      "oauthResource": ""
     }
+  }
 }
