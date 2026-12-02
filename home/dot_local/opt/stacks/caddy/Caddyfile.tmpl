@@ -57,7 +57,18 @@ hermes.fabiosouzadev.mywire.org, hermes.fabiosouzadev.ooguy.com, http://:9119 {
 
 hindsight.fabiosouzadev.mywire.org, hindsight-fabiosouzadev.publicvm.com, hindsight.fabiosouzadev.remotewire.net, hindsight.fabiosouzadev.ooguy.com, http://:9999 {
     import common
-    reverse_proxy hindsight:9999
+
+    handle /v1/* {
+        reverse_proxy hindsight:8888
+    }
+
+    handle /mcp/* {
+        reverse_proxy hindsight:8888
+    }
+
+    handle {
+        reverse_proxy hindsight:9999
+    }
 }
 
 omniroute.fabiosouzadev.mywire.org, omniroute.fabiosouzadev.ooguy.com, omniroute-fabiosouzadev.duckdns.org, http://:20128 {
