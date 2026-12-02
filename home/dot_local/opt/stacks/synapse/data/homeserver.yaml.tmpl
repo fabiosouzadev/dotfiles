@@ -53,11 +53,11 @@ media_store_path: /data/media_store
 max_upload_size: 50M
 
 # Registration settings
-# enable_registration: true
+enable_registration: true
 # enable_registration: false
 # enable_registration_without_verification: false
+registration_shared_secret: {{ include $registrationSecretKey | decrypt | trim }}
 
-# registration_shared_secret: {{ include $registrationSecretKey | decrypt | trim }}
 report_stats: false
 macaroon_secret_key: {{ include $macaroonSecretKey | decrypt | trim }}
 form_secret: {{ include $formSecretKey | decrypt | trim }}
