@@ -19,6 +19,9 @@ services:
       # ✔️ CORRECT EXAMPLE: - /my-stacks:/my-stacks (Both paths match)
       # ❌ WRONG EXAMPLE: - /docker:/my-stacks (Both paths do not match)
       - {{ .chezmoi.homeDir }}/.local/opt/stacks:{{ .chezmoi.homeDir }}/.local/opt/stacks
+
+      # For Hermes
+      - /home/ubuntu/.hermes:/home/ubuntu/.hermes:ro
     environment:
       # Tell Dockge where to find the stacks
       - DOCKGE_STACKS_DIR={{ .chezmoi.homeDir }}/.local/opt/stacks
