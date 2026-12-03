@@ -13,7 +13,7 @@ services:
       - {{ .chezmoi.homeDir }}/.hermes:/opt/data
       - {{ .chezmoi.homeDir }}/.camofox/cookies:/home/node/.camofox/cookies:ro
     env_file:
-      - "{{ .chezmoi.homeDir }}/.hermes/.env
+      - {{ .chezmoi.homeDir }}/.hermes/.env
     environment:
       - PUID={{ .chezmoi.uid }}
       - PGID={{ .chezmoi.gid }}
