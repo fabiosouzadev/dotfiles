@@ -9,11 +9,11 @@ services:
     expose:
       - 8642 # gateway API
       - 9119 # dashboard (only reached when HERMES_DASHBOARD=1)
+    env_file:
+      - {{ .chezmoi.homeDir }}/.hermes/.env
     volumes:
       - {{ .chezmoi.homeDir }}/.hermes:/opt/data
       - {{ .chezmoi.homeDir }}/.camofox/cookies:/home/node/.camofox/cookies:ro
-    env_file:
-      - {{ .chezmoi.homeDir }}/.hermes/.env
     environment:
       - PUID={{ .chezmoi.uid }}
       - PGID={{ .chezmoi.gid }}
