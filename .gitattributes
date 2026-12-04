@@ -1,0 +1,2 @@
+# Detecta automaticamente arquivos de texto e normaliza para LF no repositório
+* text=auto eol=lf

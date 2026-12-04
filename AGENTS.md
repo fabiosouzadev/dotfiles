@@ -18,4 +18,4 @@ Notas para agentes que trabalham neste repositório (chezmoi; o source dir é `h
 - Documentação voltada ao usuário em pt-BR, em `docs/`.
 - Commits em Conventional Commits, em inglês, direto em `main` (remoto no Codeberg). O CI (`.forgejo/workflows/validate.yml`) roda a cada push.
 - Agentes não leem, não decifram, não editam e não recriam arquivos `encrypted_*.asc`.
-- Todo arquivo criado ou editado usa fim de linha LF, nunca CRLF, como o repositório no Codeberg. No Windows, confira depois de gravar: `git ls-files --eol <arquivo>` deve mostrar `w/lf`.
+- Todo arquivo criado ou editado usa fim de linha LF, nunca CRLF, como o repositório no Codeberg. O `.gitattributes` (`* text=auto eol=lf`) normaliza o que entra no índice, mas não a cópia de trabalho, e é dela que o chezmoi aplica. No Windows, confira depois de gravar: `git ls-files --eol <arquivo>` deve mostrar `w/lf`; se mostrar `w/crlf`, corrija com `sed -i 's/\r$//' <arquivo>`.
