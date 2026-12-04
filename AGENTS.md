@@ -18,3 +18,4 @@ Notas para agentes que trabalham neste repositório (chezmoi; o source dir é `h
 - Documentação voltada ao usuário em pt-BR, em `docs/`.
 - Commits em Conventional Commits, em inglês, direto em `main` (remoto no Codeberg). O CI (`.forgejo/workflows/validate.yml`) roda a cada push.
 - Agentes não leem, não decifram, não editam e não recriam arquivos `encrypted_*.asc`.
+- Todo arquivo criado ou editado usa fim de linha LF, nunca CRLF, como o repositório no Codeberg. No Windows, confira depois de gravar: `git ls-files --eol <arquivo>` deve mostrar `w/lf`.
