@@ -71,6 +71,9 @@ plugins:
   # seconds. Subdirectory installs download only that folder.
   # Raise this for large repositories or slow connections. Maximum: 3600.
   clone_timeout_seconds: 300
+  enabled:
+    - camofox
+  disabled: []
 
 # =============================================================================
 # Model Configuration
@@ -2550,3 +2553,14 @@ known_builtin_toolsets:
     - vision
     - web
     - x_search
+dashboard:
+  theme: mono
+memory:
+  memory_enabled: true
+  provider: hindsight
+  user_profile_enabled: true
+  memory_char_limit: 2200
+  user_char_limit: 1375
+  nudge_interval: 10
+  flush_min_turns: 6
+  write_approval: true
