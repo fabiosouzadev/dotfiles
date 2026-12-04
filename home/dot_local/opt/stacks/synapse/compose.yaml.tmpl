@@ -1,12 +1,12 @@
 services:
   synapse:
-    image: ghcr.io/element-hq/synapse:sha-5e78aad
+    image: ghcr.io/element-hq/synapse:sha-78f7dba
     container_name: synapse
     restart: unless-stopped
     environment:
       SYNAPSE_SERVER_NAME: "matrix.fabiosouzadev.mywire.org"
       SYNAPSE_REPORT_STATS: "no"
-      TZ: "America/New_York"
+      TZ: "America/Sao_Paulo"
     expose:
       - "8008"
     volumes:
@@ -38,6 +38,8 @@ networks:
 
   postgres-network:
     external: true
+    name: postgres-network
   
   edge-network:
     external: true
+    name: edge-network

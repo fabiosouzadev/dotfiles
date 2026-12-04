@@ -26,7 +26,8 @@ qdrant.fabiosouzadev.mywire.org, qdrant.fabiosouzadev.ooguy.com, http://:6333 {
 
 matrix.fabiosouzadev.mywire.org, matrix-fabiosouzadev.duckdns.org, http://:8008 {
     import common
-    reverse_proxy synapse:8008
+    reverse_proxy /_matrix/* synapse:8008
+    reverse_proxy /_synapse/client/* synapse:8008
 }
 
 chat.fabiosouzadev.mywire.org, chat-fabiosouzadev.duckdns.org, http://:8084 {
