@@ -24,6 +24,7 @@ services:
       - edge-network
       - hindsight-network
       - camofox-network
+      - openknowledge-network
     shm_size: 1g  
     deploy:
       resources:
@@ -31,9 +32,18 @@ services:
           memory: 4G
           cpus: "2.0"
 networks:
-  camofox-network:
-    external: true
-  hindsight-network:
-    external: true
   edge-network:
     external: true
+    name: edge-network
+  
+  camofox-network:
+    external: true
+    name: camofox-network
+  
+  hindsight-network:
+    external: true
+    name: hindsight-network
+
+  openknowledge-network:
+    external: true
+    name: openknowledge-network
