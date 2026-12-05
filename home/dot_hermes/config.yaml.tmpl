@@ -1718,7 +1718,7 @@ platform_toolsets:
 #     entry falls back to the normal eager connect. The banner and the TUI show
 #     such a server as "lazy" with its cached tool count until it is first used.
 #
-# mcp_servers:
+mcp_servers:
 #   time:
 #     command: uvx
 #     args: ["mcp-server-time"]
@@ -1732,7 +1732,32 @@ platform_toolsets:
 #     args: ["-y", "@modelcontextprotocol/server-github"]
 #     env:
 #       GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_..."
-#
+  notion:
+    url: https://mcp.notion.com/mcp
+    auth: oauth
+  composio:
+    url: https://connect.composio.dev/mcp
+    headers:
+      x-consumer-api-key: ${COMPOSIO_API_KEY}
+    connect_timeout: 60
+    timeout: 180
+  personal:
+    url: ${HINDSIGHT_API_URL}/mcp/personal-bank/
+    headers:
+      Authorization: ${HINDSIGHT_API_MCP_AUTH_TOKEN}
+      X-Bank-Id: personal-bank
+  my-dotfiles:
+    url: ${HINDSIGHT_API_URL}/mcp/coding-agent::chezmoi/
+    headers:
+      Authorization: ${HINDSIGHT_API_MCP_AUTH_TOKEN}
+      X-Bank-Id: coding-agent::chezmoi
+  openknowledge:
+    command: npx
+    args:
+      - "-y"
+      - "mcp-remote"
+      - "https://ok.fabiosouzadev.mywire.org/mcp"
+
 # Sampling (server-initiated LLM requests) — enabled by default.
 # Per-server config under the 'sampling' key:
 #   analysis:
