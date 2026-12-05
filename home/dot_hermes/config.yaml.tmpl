@@ -1747,7 +1747,7 @@ mcp_servers:
       Authorization: ${HINDSIGHT_API_MCP_AUTH_TOKEN}
       X-Bank-Id: personal-bank
   my-dotfiles:
-    url: ${HINDSIGHT_API_URL}/mcp/coding-agent::chezmoi/
+    url: ${HINDSIGHT_API_URL}/mcp/coding-agent%3A%3Achezmoi/
     headers:
       Authorization: ${HINDSIGHT_API_MCP_AUTH_TOKEN}
       X-Bank-Id: coding-agent::chezmoi
@@ -2583,3 +2583,4 @@ dashboard:
   theme: mono
 approvals:
   destructive_slash_confirm: false
+  mcp_reload_confirm: false
