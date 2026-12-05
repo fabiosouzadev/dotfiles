@@ -92,12 +92,20 @@ O único caminho confiável é login manual via VNC:
 
 ## Endpoints úteis
 
+- `POST /tabs` — criar nova tab `{userId, sessionKey, url}`
+- `GET /tabs?userId={id}` — listar tabs ativas
+- `GET /tabs/{tabId}/snapshot?userId={id}` — obter accessibility tree (snapshot) da página
 - `POST /sessions/{userId}/cookies` — importar cookies (Playwright format)
 - `GET /sessions/{userId}/storage_state` — exportar storage completo
 - `DELETE /sessions/{userId}/storage_state` — limpar sessão
-- `POST /tabs` — criar nova tab `{userId, sessionKey, url}`
 - `GET /vnc/status` — status do VNC
-- `GET /tabs?userId={id}` — listar tabs ativas
+
+## Uso geral do Camofox (navegação e extração)
+
+1. **Abrir página**: `POST /tabs` com `{userId, sessionKey, url}`
+2. **Ler conteúdo**: `GET /tabs/{tabId}/snapshot?userId={id}` retorna a accessibility tree em formato YAML com links, headings, textos e `[eX]` refs
+3. **Extrair notícias/links**: parsear o snapshot com Python para extrair `heading` e `link` entries
+4. **Não existe** endpoint `/content`, `/text`, `/html` ou `/innerText` — use `/snapshot`
 
 ## Notas
 
