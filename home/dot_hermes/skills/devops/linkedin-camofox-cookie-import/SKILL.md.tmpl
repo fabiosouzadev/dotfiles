@@ -75,20 +75,33 @@ if parts[4] != '-1':
     cookie["expires"] = int(parts[4])
 ```
 
+## Acesso ao LinkedIn (fluxo que funciona)
+
+1. **Abrir o feed** com `POST /tabs` `{userId:"fabio", sessionKey, url:"https://www.linkedin.com/feed/"}`. Se a sessão estiver expirada, o LinkedIn redireciona para `/uas/login` ou `/login/`.
+2. **Aguardar o fluxo de verificação**: quando a sessão ainda tem identidade reconhecida, aparece "Estamos dando acesso à sua conta" com uma `progressbar`. NÃO precisa de senha nem VNC — espere ~15s e o redirect para `/feed/foryou/` completa sozinho, autenticado.
+3. **Confirmar**: `GET /tabs/{tabId}/snapshot?userId=fabio` deve mostrar a navegação do feed (Início/Rede/Vagas/Mensagens/Notificações) e o botão do perfil, não a tela de login.
+4. Só recorra a login manual via VNC se o fluxo de verificação NÃO aparecer e a página ficar parada em `/uas/login` pedindo e-mail/senha (checkpoint `captchaV2Challenge`). Nesse caso preencher credenciais via API não resolve.
+
+Credenciais `LINKEDIN_EMAIL`/`LINKEDIN_PASSWORD` ficam em `/opt/data/.env` para o caso do checkpoint, mas o fluxo normal não as exige.
+
+## Ler mensagens do inbox
+
+1. Abrir `POST /tabs` com `url:"https://www.linkedin.com/messaging/"`.
+2. `GET /tabs/{tabId}/snapshot?userId=fabio` — a `Lista de conversas` traz, por contato: nome, data, prévia da última mensagem e contagem de notificações novas.
+3. A conversa ativa abre por padrão (thread URL em `/messaging/thread/...`); o corpo das mensagens aparece no fim do snapshot, com `button "Responder à conversa com ..."` para respostas rápidas e `textbox "Escreva uma mensagem"` [eX] para escrever.
+4. Para ler outra conversa, clicar no `button "<Nome>"` do item na lista (navegar a tab para a thread) e re-extrair o snapshot.
+
 ## Limitações do LinkedIn + Camofox
 
-- **Checkpoint de segurança (`captchaV2Challenge`)**: O LinkedIn sempre detecta o Camoufox/Camofox como navegador automatizado quando a sessão é nova, redirecionando para `/uas/login` ou `/checkpoint/challenge/...`.
-- **Login automatizado não funciona**: Preencher e-mail + senha via API resulta em `captchaV2Challenge`.
-- **Cookies importados não são suficientes**: Mesmo exportando os 24 cookies completos (`li_at`, `JSESSIONID`, `bcookie`, `bscookie`, etc.) da sessão ativa e reimportando, o LinkedIn continua bloqueando.
+- **Checkpoint de segurança (`captchaV2Challenge`)**: quando a sessão é totalmente nova/sem identidade reconhecida, o LinkedIn detecta o Camoufox/Camofox e redireciona para `/uas/login` ou `/checkpoint/challenge/...`. Login automatizado (e-mail+senha via API) não passa; use VNC.
+- **Cookies importados não são suficientes** para uma sessão do zero: mesmo reimportando os cookies completos (`li_at`, `JSESSIONID`, `bcookie`, `bscookie`), o LinkedIn continua bloqueando. Prefira deixar a sessão existente renovar via fluxo de verificação.
 
-## Workaround: VNC Interativo
-
-O único caminho confiável é login manual via VNC:
+## Workaround: VNC Interativo (só se o fluxo de verificação falhar)
 1. Verificar se VNC está ativo: `curl -s -H "Authorization: Bearer $CAMOFOX_API_KEY" http://camofox:9377/vnc/status`
 2. Acessar `http://<IP-DO-CAMOFOX>:6080/vnc.html` em navegador externo
 3. Fazer login manual (incluindo captcha)
 4. Após login, os cookies da sessão são atualizados automaticamente
-5. A partir daí, o `browser_navigate('https://www.linkedin.com/feed/')` funciona autenticado
+5. Após login manual, os cookies da sessão são atualizados e `POST /tabs` para `/feed/` funciona autenticado.
 
 ## Endpoints úteis
 
