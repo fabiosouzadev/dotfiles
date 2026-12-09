@@ -1,7 +1,8 @@
 {{- $bulk_metadata_edit_key := joinPath .chezmoi.sourceDir "dot_keys" "encrypted_bulk-metadata-edit-key.txt.asc" -}}
+{{- $omniroute_key := joinPath .chezmoi.sourceDir "dot_keys" "encrypted_omniroute-key.txt.asc" -}}
 {
   "mcpServers": {
-    "open-knowledge": {
+    "ok": {
       "command": "node",
       "args": [
         "C:\\Users\\FVSSTAO\\AppData\\Roaming\\npm\\node_modules\\@inkeep\\open-knowledge\\dist\\cli.mjs",
@@ -14,10 +15,17 @@
       },
       "transport": "stdio"
     },
+    "omniroute": {
+      "url": "https://omniroute.fabiosouzadev.mywire.org/api/mcp/stream",
+      "transport": "http",
+      "headers": {
+        "Authorization": "Bearer {{ include $omniroute_key | decrypt | trim }}"
+      }
+    },
     "iuclick": {
       "command": "npx",
       "args": [
-        "-y",
+        "-y",        
         "@ai-stack-fn7/mcp-servers@0.1.26",
         "iuclick",
         "--stdio"
