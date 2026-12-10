@@ -24,6 +24,16 @@
       },
       "transport": "http"
     },
+    "hindsight": {
+      "command": "node",
+      "args": [
+        {{ joinPath .chezmoi.homeDir ".hindsight" "coding-agents" "dist" "mcp-server.js" | toJson }}
+      ],
+      "env": {
+        "HINDSIGHT_MCP_HARNESS": "devin-cli"
+      },
+      "transport": "stdio"
+    },
     "omniroute": {
       "url": "https://omniroute.fabiosouzadev.mywire.org/api/mcp/stream",
       "transport": "http",
