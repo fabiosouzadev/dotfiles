@@ -1,8 +1,9 @@
 {{- $bulk_metadata_edit_key := joinPath .chezmoi.sourceDir "dot_keys" "encrypted_bulk-metadata-edit-key.txt.asc" -}}
 {{- $omniroute_key := joinPath .chezmoi.sourceDir "dot_keys" "encrypted_omniroute-key.txt.asc" -}}
+{{- $hindsight_key := joinPath .chezmoi.sourceDir "dot_keys" "encrypted_hindsight-key.txt.asc" -}}
 {
   "mcpServers": {
-    "ok": {
+    "open-knowledge": {
       "command": "node",
       "args": [
         "C:\\Users\\FVSSTAO\\AppData\\Roaming\\npm\\node_modules\\@inkeep\\open-knowledge\\dist\\cli.mjs",
@@ -14,6 +15,14 @@
         "NODE_TLS_REJECT_UNAUTHORIZED": "0"
       },
       "transport": "stdio"
+    },
+    "personal": {
+      "url": "https://hindsight.fabiosouzadev.mywire.org/mcp/personal-bank/",
+      "headers": {
+        "Authorization": "Bearer {{ include $hindsight_key | decrypt | trim }}",
+        "X-Bank-Id": "personal-bank"
+      },
+      "transport": "http"
     },
     "omniroute": {
       "url": "https://omniroute.fabiosouzadev.mywire.org/api/mcp/stream",
