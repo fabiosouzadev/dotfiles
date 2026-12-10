@@ -42,6 +42,7 @@ Da internet só se alcança o Caddy em 80/443 com HTTPS; os painéis administrat
 - [ ] Claude Code, Codex, opencode, openclaude e o cliente do Hindsight falam com a VPS por HTTPS ou Tailscale, a partir de variáveis de dados, nunca por `http://` no IP público (A2, M9)
 - [ ] Domínio e IP da VPS vêm de variáveis em `home/.chezmoidata/vps/`, sem hardcode nos templates (inclusive `termux/data.yaml` e `known_hosts`) (B1)
 - [ ] Caddy e Uptime Kuma sobem juntos sem conflito na 3001; volume do Uptime Kuma sem caminho fixo `/home/ubuntu` (M3)
+- [ ] Synapse com a blocklist de preview de URL recomendada (`169.254.0.0/16`, `100.64.0.0/10`, faixas IPv6 privadas)
 - [ ] Security list da Oracle reduzida a 80/443 mais o necessário para SSH/Tailscale, sem perder o acesso à VPS — passo manual do usuário (A1)
 
 **Apply confiável: CI e bugs**
@@ -75,11 +76,12 @@ Da internet só se alcança o Caddy em 80/443 com HTTPS; os painéis administrat
 - [ ] Backup diário (systemd timer) de Postgres (`pg_dumpall`), Qdrant (snapshot) e volumes do Open WebUI, OpenKnowledge, Uptime Kuma e Dockge para o Backblaze B2 via restic, com retenção (`restic forget --prune`) e credenciais só como `encrypted_*.asc` (A6)
 - [ ] Restore testado ao menos uma vez, fora dos dados de produção, com o procedimento documentado em `docs/` (A6)
 - [ ] Procedimento documentado de backup offline e recuperação das chaves de criptografia (uma por zona), incluindo a importação antes do primeiro apply (M10)
-- [ ] Uptime Kuma alerta disco e memória da VPS; healthcheck do Hindsight reativado (B10)
+- [ ] Uptime Kuma alerta disco e memória da VPS e falha do backup, por Matrix ou e-mail; healthcheck do Hindsight reativado (B10)
 
 **Bootstrap da VPS reproduzível**
 - [ ] `chezmoi init --apply` mais passos manuais documentados reconstroem a VPS do zero: Docker, `edge-network`, units `agentmemory.service` e `camofox.service` (versionadas ou removidas), regras da security list e registros DNS em `docs/`
 - [ ] Monitores do Uptime Kuma e conexões do Open WebUI versionados ou documentados
+- [ ] `chezmoi init --apply` testado num container limpo (Ubuntu) com chave de teste e segredos de fixture
 
 **Reprodutibilidade e higiene**
 - [ ] Versões fixas para `ollama/ollama`, Ollama nativo, `caddy`, ferramentas do mise e `@inkeep/open-knowledge` (M5)
@@ -88,10 +90,12 @@ Da internet só se alcança o Caddy em 80/443 com HTTPS; os painéis administrat
 - [ ] ARENA_ELO_SYNC testado na versão atual; bloco `chatgpt-web-codex-browser` removido ou com motivo registrado (B2, B3)
 - [ ] `HISTSIZE`/`SAVEHIST` finitos (B6); comentários de `hermes-sync` e `omniroute-sync` dizem GPG, não age (B8)
 - [ ] Arquivos órfãos, legados e duplicados removidos: logs e chaves antigos do Synapse, `hyprland.conf.save`, Dockerfile e `omniroute.yaml` sem uso, `caddyfile_hermes`, sobras da Instivo, coderabbit, claude-code-router, externals vazios, aliases mortos (B9 e lista do mapa)
+- [ ] Telemetria (métricas do Hermes, crash reports do Camofox, `autoUpdate` do Hindsight) só ligada por opção, por perfil
 
 **Documentação em dia**
 - [ ] `docs/` e `README.md` batem com os arquivos (versões, hostnames, contagens, CI, MCPs do Devin, rotas do Hindsight, redes do Hermes e do Open WebUI); o Quick Start aponta para o Codeberg ou explica o mirror e a importação da chave antes do `init --apply`
 - [ ] Toda mudança de config atualiza a doc no mesmo commit, e uma única lista de pendências substitui o `docs/pontos-de-atencao.md` desatualizado
+- [ ] README bilíngue (pt-BR e inglês) reescrito no fim do ciclo como porta de entrada didática para quem aprende chezmoi (conceitos com exemplos reais do repo), para quem quer montar a VPS (stack self-hosted no estado endurecido, sem detalhes sensíveis) e como referência do dono (máquina nova, operação, recuperação)
 
 ### Out of Scope
 
@@ -145,6 +149,7 @@ Da internet só se alcança o Caddy em 80/443 com HTTPS; os painéis administrat
 | D-01..D-10 do ciclo 1 como ponto de partida, reabertas na fase de rede | Escolha do usuário | — Pending |
 | Backup no Backblaze B2 com restic | Fora da conta Oracle, 10 GB grátis, suporte nativo no restic (ciclo 1) | — Pending |
 | Dados de trabalho no repo público, supply chain ampla e TLS do Itaú ficam fora do ciclo | Escolha do usuário | — Pending |
+| README bilíngue e didático, reescrito numa fase no fim do ciclo | Pedido do usuário: o repo público deve ensinar quem chega; no fim, descreve o estado endurecido sem anunciar fraquezas abertas | — Pending |
 | Documentação voltada ao usuário em pt-BR | Preferência do usuário (ciclo 1) | ✓ Good |
 
 ## Evolution
