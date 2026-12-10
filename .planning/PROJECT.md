@@ -2,7 +2,7 @@
 
 ## What This Is
 
-Repositório chezmoi público (Codeberg, com mirror no GitHub) que descreve o ambiente completo do Fabio — shell, editores, CLIs, ferramentas de IA e segredos GPG — em Arch/Ubuntu/WSL, macOS, Termux, Windows (pessoal e a estação do Itaú) e numa VPS pessoal na Oracle Cloud com 13 stacks Docker Compose e o Dockge. Este segundo ciclo retoma o hardening do ciclo 1, cujo planejamento e CI foram apagados no commit `ab483ce`, e o amplia: fecha a VPS, devolve o CI e corrige os bugs do mapa de 2026-12-10, contém os segredos por perfil e por chave, cria backup com restore testado, torna o bootstrap da VPS reproduzível e põe a documentação em dia.
+Repositório chezmoi público (Codeberg, com mirror no GitHub) que descreve o ambiente completo do Fabio — shell, editores, CLIs, ferramentas de IA e segredos GPG — em Arch/Ubuntu/WSL, macOS, Termux, Windows (pessoal e a estação do Itaú) e numa VPS pessoal na Oracle Cloud com 13 stacks Docker Compose e o Dockge. Este segundo ciclo retoma o hardening do ciclo 1, cujo planejamento e CI foram apagados no commit `ab483ce`, e o amplia: limpa os segredos do histórico, fecha a VPS, cria backup com restore testado, corrige os bugs de apply do mapa de 2026-12-10, torna o bootstrap da VPS reproduzível, fixa versões e põe a documentação e o README em dia. CI, varredura de segredos e segredos por zona ficaram para a v2.
 
 ## Core Value
 
@@ -45,9 +45,7 @@ Da internet só se alcança o Caddy em 80/443 com HTTPS; os painéis administrat
 - [ ] Synapse com a blocklist de preview de URL recomendada (`169.254.0.0/16`, `100.64.0.0/10`, faixas IPv6 privadas)
 - [ ] Security list da Oracle reduzida a 80/443 mais o necessário para SSH/Tailscale, sem perder o acesso à VPS — passo manual do usuário (A1)
 
-**Apply confiável: CI e bugs**
-- [ ] CI de volta (render por perfil com dados simulados, `shellcheck`, `docker compose config`, regressões nomeadas e autoteste), verde a cada push no Codeberg (M8)
-- [ ] `github_latest_tag` falha (`return 1`) quando a consulta ao GitHub falha (bug 1, regressão do M7)
+**Apply confiável: bugs**
 - [ ] `hermes-sync` grava o manifest de skills completo e o `push` leva tudo o que o cabeçalho promete, inclusive o SQL do kanban (bugs 2, 3)
 - [ ] `doctor` do `hermes-sync` e do `omniroute-sync` checa os caminhos reais do source e falha com blobs proibidos (bug 4)
 - [ ] Setup SSH do Termux encontra a chave pelo nome de destino e usa o domínio atual (bug 5)
@@ -62,20 +60,12 @@ Da internet só se alcança o Caddy em 80/443 com HTTPS; os painéis administrat
 - [ ] Loop de `.deb` do Ubuntu pula pacotes instalados e falha sem URL (bug 14)
 - [ ] Bloco omarchy ignora `.config/dunst/**` (typo `dusnt`) (bug 15)
 
-**Segredos contidos**
-- [ ] Cookie `li_at` do LinkedIn e token do CodeArtifact fora do código (placeholder e `${env.CODEARTIFACT_AUTH_TOKEN}`); o usuário invalida a sessão do LinkedIn e confirma a revogação das 3 chaves antigas do histórico
+**Histórico limpo**
 - [ ] Histórico reescrito com `git filter-repo` sem os segredos em claro (cookie, token, chaves de `5e58d4a`, `b235eae`, `3df5df3`), com force-push no Codeberg e o mirror do GitHub atualizado
-- [ ] Allow-list de segredos em todo perfil (`home/.chezmoiignore.tmpl`): stacks, Hermes e Camofox só na VPS; chaves de trabalho só no workplace certo; chaves SSH só onde são usadas; Itaú recebe só o que o Devin usa
-- [ ] Uma chave de criptografia por zona de confiança (pessoal, VPS, Itaú): a chave presente na estação do Itaú não decifra o resto, e a chave de assinatura de commits do Itaú deixa de ser a chave mestra
-- [ ] Chaves do OmniRoute e do Hindsight exclusivas do Itaú, revogáveis sozinhas (como já existe `omniroute-key-zup`)
-- [ ] Arquivos decifrados e templates que usam `decrypt` com permissão restrita (`private_`; 0640 com o GID do container quando o container lê)
-- [ ] gitleaks em pre-commit e no CI; `.gitignore` com padrões de segredo e estado (`.env`, `*.sqlite*`, `*.db`, `venv/`, `node_modules/`, `*.save`, `*.bak`)
-- [ ] `hermes-sync`, `omniroute-sync` e o alias `hermes-sync-push` fazem `git add` só dos caminhos que mudaram, nunca `git add .`
 
 **Backup e recuperação**
 - [ ] Backup diário (systemd timer) de Postgres (`pg_dumpall`), Qdrant (snapshot) e volumes do Open WebUI, OpenKnowledge, Uptime Kuma e Dockge para o Backblaze B2 via restic, com retenção (`restic forget --prune`) e credenciais só como `encrypted_*.asc` (A6)
 - [ ] Restore testado ao menos uma vez, fora dos dados de produção, com o procedimento documentado em `docs/` (A6)
-- [ ] Procedimento documentado de backup offline e recuperação das chaves de criptografia (uma por zona), incluindo a importação antes do primeiro apply (M10)
 - [ ] Uptime Kuma alerta disco e memória da VPS e falha do backup, por Matrix ou e-mail; healthcheck do Hindsight reativado (B10)
 
 **Bootstrap da VPS reproduzível**
@@ -111,6 +101,8 @@ Da internet só se alcança o Caddy em 80/443 com HTTPS; os painéis administrat
 - Trocar os bypasses de TLS da estação do Itaú (`NODE_TLS_REJECT_UNAUTHORIZED=0`, `strict-ssl=false`, `http.sslVerify=false`) pela CA corporativa — escolha do usuário
 - Aposentar a identidade age antiga e rotacionar segredos anteriores a `2941f72` — o usuário considera protegidas as 32 cópias `.age` do histórico
 - Restaurar o `.planning/` do ciclo 1 — o ciclo 2 foi refeito semeado do anterior; o original segue em `ab483ce^`
+- CI e higiene de segredos no código (CI restaurado, `caddy validate`, gitleaks, `github_latest_tag` com `return 1`, cookie e token fora do código, helpers de sync com `git add` restrito) — fase removida pelo usuário na revisão do roadmap; adiado para a v2 (CI-01, CI-02, SEC-01, SEC-02, SEC-04, BUG-01)
+- Segredos por zona (mapa caminho→zona, allow-list por perfil, `private_`, uma chave por zona, isolamento da estação do Itaú, chaves de API do Itaú) e o procedimento de recuperação das chaves — fase removida pelo usuário na revisão do roadmap; adiado para a v2 (ZONE-01..06, BKP-03)
 
 ## Context
 
@@ -142,11 +134,12 @@ Da internet só se alcança o Caddy em 80/443 com HTTPS; os painéis administrat
 |----------|-----------|---------|
 | Prioridade do ciclo: VPS fechada (só Caddy 80/443 com HTTPS; painéis na tailnet) | Escolha do usuário entre as frentes | — Pending |
 | Ciclo novo semeado do ciclo 1, sem restaurar o `.planning/` antigo | Escolha do usuário; o trabalho entregue na Phase 1 conta como Validated | — Pending |
-| Segredos em texto claro: tirar do código, revogar e reescrever o histórico (filter-repo + force-push) | Repositórios públicos, 0 forks, cookie ainda válido até 2027-11-23 | — Pending |
-| Allow-list de segredos em todo perfil e uma chave de criptografia por zona (pessoal, VPS, Itaú) | Hoje uma chave abre os 44 segredos e vive na estação corporativa | — Pending |
-| Estação do Itaú recebe só o que o Devin usa, com chaves próprias revogáveis | Escolha do usuário; limita o estrago se o dispositivo for comprometido | — Pending |
+| Segredos em texto claro: reescrever o histórico (filter-repo + force-push), com revogação manual antes | Repositórios públicos, 0 forks, cookie ainda válido até 2027-11-23; a limpeza no código foi para a v2 | — Pending |
+| Allow-list de segredos em todo perfil e uma chave de criptografia por zona (pessoal, VPS, Itaú) | Hoje uma chave abre os 44 segredos e vive na estação corporativa | ⚠️ Revisit — adiado para a v2 |
+| Estação do Itaú recebe só o que o Devin usa, com chaves próprias revogáveis | Escolha do usuário; limita o estrago se o dispositivo for comprometido | ⚠️ Revisit — adiado para a v2 |
 | Agente pode recriptografar sem exibir conteúdo, com confirmação a cada vez | Viabiliza a troca de chaves; substitui a regra do ciclo 1 de não tocar em `encrypted_*.asc` | — Pending |
 | D-01..D-10 do ciclo 1 como ponto de partida, reabertas na fase de rede | Escolha do usuário | — Pending |
+| Fases "Rede de segurança" (CI + segredos no código) e "Segredos por zona" removidas do ciclo | Escolha do usuário na revisão do roadmap; o ciclo fica com 8 fases e 47 requisitos | — Pending |
 | Backup no Backblaze B2 com restic | Fora da conta Oracle, 10 GB grátis, suporte nativo no restic (ciclo 1) | — Pending |
 | Dados de trabalho no repo público, supply chain ampla e TLS do Itaú ficam fora do ciclo | Escolha do usuário | — Pending |
 | README bilíngue e didático, reescrito numa fase no fim do ciclo | Pedido do usuário: o repo público deve ensinar quem chega; no fim, descreve o estado endurecido sem anunciar fraquezas abertas | — Pending |

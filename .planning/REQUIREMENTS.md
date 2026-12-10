@@ -7,26 +7,9 @@ Fontes: conversa de definição do ciclo, `.planning/codebase/CONCERNS.md` (bugs
 
 ## v1 Requirements
 
-### Contenção de segredos e histórico (SEC)
+### Histórico limpo (SEC)
 
-- [ ] **SEC-01**: O cookie `li_at` e o token do CodeArtifact saem do código (placeholder e `${env.CODEARTIFACT_AUTH_TOKEN}`), e o usuário invalidou a sessão do LinkedIn e confirmou a revogação das 3 chaves antigas do histórico
-- [ ] **SEC-02**: gitleaks roda em pre-commit e no CI, com allowlist por caminho para `encrypted_*.asc` e `*.age`, e o `.gitignore` cobre `.env`, `*.sqlite*`, `*.db`, `venv/`, `node_modules/`, `*.save` e `*.bak`
 - [ ] **SEC-03**: O histórico foi reescrito com `git filter-repo` sem os segredos em claro (cookie, token e chaves de `5e58d4a`, `b235eae`, `3df5df3`): force-push no Codeberg com confirmação explícita do usuário, mirror do GitHub conferido, source dirs das máquinas re-clonados, referências a commits em `.planning/` e `docs/` atualizadas e `gitleaks git` limpo
-- [ ] **SEC-04**: `hermes-sync`, `omniroute-sync` e o alias `hermes-sync-push` fazem `git add` só dos caminhos que mudaram, nunca `git add .`
-
-### Zonas de segredos (ZONE)
-
-- [ ] **ZONE-01**: Um mapa caminho→zona versionado define a zona (pessoal, VPS, Itaú) de cada arquivo cifrado e de cada template que usa `decrypt`
-- [ ] **ZONE-02**: Cada perfil recebe só o que usa, por allow-list em `home/.chezmoiignore.tmpl` derivada do mapa ou conferida contra ele: stacks, Hermes e Camofox só na VPS; chaves de trabalho só no workplace certo; chaves SSH só onde são usadas; a estação do Itaú só o que o Devin usa
-- [ ] **ZONE-03**: Arquivos decifrados e templates que usam `decrypt` saem com permissão restrita (`private_`; 0640 com o GID do container quando um container lê)
-- [ ] **ZONE-04**: Cada arquivo cifrado abre com a chave mestra offline e com a chave da sua zona; a chave presente na estação do Itaú não decifra os segredos das outras zonas; a recriptografia é feita por um helper que nunca exibe conteúdo, com confirmação do usuário a cada vez
-- [ ] **ZONE-05**: A assinatura de commits na estação do Itaú usa uma chave que não é a chave mestra
-- [ ] **ZONE-06**: A estação do Itaú usa chaves do OmniRoute e do Hindsight exclusivas, revogáveis sem afetar as outras máquinas
-
-### CI (CI)
-
-- [ ] **CI-01**: O CI restaurado de `ab483ce^` (render por perfil com dados simulados, `shellcheck`, `docker compose config`, regressões nomeadas e autoteste) roda verde a cada push no Codeberg (M8)
-- [ ] **CI-02**: O CI valida o Caddyfile renderizado com `caddy validate`
 
 ### Rede da VPS (NET)
 
@@ -45,7 +28,6 @@ Fontes: conversa de definição do ciclo, `.planning/codebase/CONCERNS.md` (bugs
 
 ### Bugs conhecidos (BUG)
 
-- [ ] **BUG-01**: `github_latest_tag` faz `return 1` quando a consulta ao GitHub falha, e os instaladores abortam com mensagem clara (bug 1)
 - [ ] **BUG-02**: `hermes-sync` grava o manifest de skills completo, e o `push` leva tudo o que o cabeçalho promete, inclusive o SQL do kanban (bugs 2, 3)
 - [ ] **BUG-03**: O `doctor` do `hermes-sync` e do `omniroute-sync` checa os caminhos reais do source e falha quando há blobs proibidos (bug 4)
 - [ ] **BUG-04**: O setup SSH do Termux encontra a chave pelo nome de destino e usa o domínio atual (bug 5)
@@ -64,7 +46,6 @@ Fontes: conversa de definição do ciclo, `.planning/codebase/CONCERNS.md` (bugs
 
 - [ ] **BKP-01**: Um systemd timer faz backup diário de Postgres (`pg_dumpall`), Qdrant (snapshot) e volumes do Open WebUI, OpenKnowledge, Uptime Kuma e Dockge para o Backblaze B2 via restic (API S3), com retenção (`restic forget --prune`) e credenciais só como `encrypted_*.asc` (A6)
 - [ ] **BKP-02**: O restore foi testado ao menos uma vez, fora dos dados de produção, e o procedimento está em `docs/`: conta e bucket no B2, chave de acesso, segredos no chezmoi, agendamento e restore (A6)
-- [ ] **BKP-03**: O usuário tem procedimento documentado de backup offline e recuperação das chaves (mestra e de zona), incluindo a importação antes do primeiro apply (M10)
 - [ ] **BKP-04**: O Uptime Kuma alerta disco e memória da VPS e falha do backup, e o healthcheck do Hindsight está reativado (B10)
 - [ ] **BKP-05**: Os alertas do Uptime Kuma chegam ao usuário por Matrix ou e-mail
 
@@ -100,6 +81,22 @@ Fontes: conversa de definição do ciclo, `.planning/codebase/CONCERNS.md` (bugs
 ## v2 Requirements
 
 Reconhecidos, mas fora do roadmap deste ciclo.
+
+### Adiados na revisão do roadmap (fases "Rede de segurança" e "Segredos por zona" removidas pelo usuário)
+
+- **CI-01**: O CI restaurado de `ab483ce^` (render por perfil com dados simulados, `shellcheck`, `docker compose config`, regressões nomeadas e autoteste) roda verde a cada push no Codeberg (M8)
+- **CI-02**: O CI valida o Caddyfile renderizado com `caddy validate`
+- **SEC-01**: O cookie `li_at` e o token do CodeArtifact saem do código (placeholder e `${env.CODEARTIFACT_AUTH_TOKEN}`), e o usuário invalidou a sessão do LinkedIn e confirmou a revogação das 3 chaves antigas do histórico
+- **SEC-02**: gitleaks roda em pre-commit e no CI, com allowlist por caminho para `encrypted_*.asc` e `*.age`, e o `.gitignore` cobre `.env`, `*.sqlite*`, `*.db`, `venv/`, `node_modules/`, `*.save` e `*.bak`
+- **SEC-04**: `hermes-sync`, `omniroute-sync` e o alias `hermes-sync-push` fazem `git add` só dos caminhos que mudaram, nunca `git add .`
+- **BUG-01**: `github_latest_tag` faz `return 1` quando a consulta ao GitHub falha, e os instaladores abortam com mensagem clara (bug 1)
+- **ZONE-01**: Um mapa caminho→zona versionado define a zona (pessoal, VPS, Itaú) de cada arquivo cifrado e de cada template que usa `decrypt`
+- **ZONE-02**: Cada perfil recebe só o que usa, por allow-list em `home/.chezmoiignore.tmpl` derivada do mapa ou conferida contra ele: stacks, Hermes e Camofox só na VPS; chaves de trabalho só no workplace certo; chaves SSH só onde são usadas; a estação do Itaú só o que o Devin usa
+- **ZONE-03**: Arquivos decifrados e templates que usam `decrypt` saem com permissão restrita (`private_`; 0640 com o GID do container quando um container lê)
+- **ZONE-04**: Cada arquivo cifrado abre com a chave mestra offline e com a chave da sua zona; a chave presente na estação do Itaú não decifra os segredos das outras zonas; a recriptografia é feita por um helper que nunca exibe conteúdo, com confirmação do usuário a cada vez
+- **ZONE-05**: A assinatura de commits na estação do Itaú usa uma chave que não é a chave mestra
+- **ZONE-06**: A estação do Itaú usa chaves do OmniRoute e do Hindsight exclusivas, revogáveis sem afetar as outras máquinas
+- **BKP-03**: O usuário tem procedimento documentado de backup offline e recuperação das chaves (mestra e de zona), incluindo a importação antes do primeiro apply (M10)
 
 ### Segurança
 
@@ -138,12 +135,59 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| SEC-03 | Phase 1 | Pending |
+| NET-01 | Phase 2 | Pending |
+| NET-08 | Phase 2 | Pending |
+| NET-09 | Phase 2 | Pending |
+| NET-02 | Phase 3 | Pending |
+| NET-03 | Phase 3 | Pending |
+| NET-04 | Phase 3 | Pending |
+| NET-05 | Phase 3 | Pending |
+| NET-06 | Phase 3 | Pending |
+| NET-07 | Phase 3 | Pending |
+| NET-10 | Phase 3 | Pending |
+| NET-11 | Phase 3 | Pending |
+| NET-12 | Phase 3 | Pending |
+| BKP-01 | Phase 4 | Pending |
+| BKP-02 | Phase 4 | Pending |
+| BKP-04 | Phase 4 | Pending |
+| BKP-05 | Phase 4 | Pending |
+| BUG-02 | Phase 4 | Pending |
+| BUG-03 | Phase 4 | Pending |
+| HYG-03 | Phase 4 | Pending |
+| BUG-04 | Phase 5 | Pending |
+| BUG-05 | Phase 5 | Pending |
+| BUG-06 | Phase 5 | Pending |
+| BUG-07 | Phase 5 | Pending |
+| BUG-09 | Phase 5 | Pending |
+| BUG-10 | Phase 5 | Pending |
+| BUG-11 | Phase 5 | Pending |
+| BUG-12 | Phase 5 | Pending |
+| BUG-13 | Phase 5 | Pending |
+| BUG-14 | Phase 5 | Pending |
+| BOOT-01 | Phase 6 | Pending |
+| BOOT-02 | Phase 6 | Pending |
+| BOOT-03 | Phase 6 | Pending |
+| BUG-08 | Phase 6 | Pending |
+| REL-01 | Phase 7 | Pending |
+| REL-02 | Phase 7 | Pending |
+| REL-03 | Phase 7 | Pending |
+| HYG-01 | Phase 7 | Pending |
+| HYG-02 | Phase 7 | Pending |
+| HYG-04 | Phase 7 | Pending |
+| HYG-05 | Phase 7 | Pending |
+| DOC-01 | Phase 8 | Pending |
+| DOC-02 | Phase 8 | Pending |
+| DOC-03 | Phase 8 | Pending |
+| DOC-04 | Phase 8 | Pending |
+| DOC-05 | Phase 8 | Pending |
+| DOC-06 | Phase 8 | Pending |
 
 **Coverage:**
-- v1 requirements: 60 total
-- Mapped to phases: 0 (pendente do roadmap)
-- Unmapped: 60
+- v1 requirements: 47 total
+- Mapped to phases: 47
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-12-10*
-*Last updated: 2026-12-10 after initial definition*
+*Last updated: 2026-12-10 after roadmap revision (fases 1 e 5 removidas)*
