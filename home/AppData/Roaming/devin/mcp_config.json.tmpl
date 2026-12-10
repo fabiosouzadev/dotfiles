@@ -24,6 +24,14 @@
       },
       "transport": "http"
     },
+    "my-dotfiles": {
+      "url": "https://hindsight.fabiosouzadev.mywire.org/mcp/coding-agent%3A%3Achezmoi/",
+      "headers": {
+        "Authorization": "Bearer {{ include $hindsight_key | decrypt | trim }}",
+        "X-Bank-Id": "coding-agent::chezmoi"
+      },
+      "transport": "http"
+    },
     "hindsight": {
       "command": "node",
       "args": [
