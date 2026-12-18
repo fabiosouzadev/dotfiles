@@ -14,9 +14,14 @@
 	}
 }
 
-uptime.fabiosouzadev.mywire.org {
+uptime.fabiosouzadev.mywire.org  {
 	import common
 	reverse_proxy 127.0.0.1:13001
+}
+
+dockage.fabiosouzadev.mywire.org, http://:5001 {
+	import common
+	reverse_proxy 127.0.0.1:15001
 }
 
 qdrant.fabiosouzadev.mywire.org, qdrant.fabiosouzadev.ooguy.com {
