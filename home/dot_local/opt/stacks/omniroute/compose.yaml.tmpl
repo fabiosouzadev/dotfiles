@@ -68,10 +68,10 @@ services:
       - PROXY_HEALTH_INTERVAL_MS=43200000
       - OMNIROUTE_DISABLE_CREDENTIAL_HEALTH_CHECK=false
       - OMNIROUTE_DISABLE_TOKEN_HEALTHCHECK=false
-    expose:
-      - "20128"
-      - "20129"
-      - "20132"
+    ports:
+      - "127.0.0.1:12028:20128"
+      - "127.0.0.1:12029:20129"
+      - "127.0.0.1:12032:20132"
     volumes:
       - {{ .chezmoi.homeDir }}/.local/opt/stacks/omniroute/data:/app/data
     healthcheck:

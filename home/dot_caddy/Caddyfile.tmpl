@@ -14,35 +14,35 @@
 	}
 }
 
-uptime.fabiosouzadev.mywire.org, http://:3001 {
+uptime.fabiosouzadev.mywire.org {
 	import common
-	reverse_proxy uptime-kuma:3001
+	reverse_proxy 127.0.0.1:13001
 }
 
-qdrant.fabiosouzadev.mywire.org, qdrant.fabiosouzadev.ooguy.com, http://:6333 {
+qdrant.fabiosouzadev.mywire.org, qdrant.fabiosouzadev.ooguy.com {
 	import common
-	reverse_proxy qdrant:6333
+	reverse_proxy 127.0.0.1:16333
 }
 
-matrix.fabiosouzadev.mywire.org, matrix-fabiosouzadev.duckdns.org, http://:8008 {
+matrix.fabiosouzadev.mywire.org, matrix-fabiosouzadev.duckdns.org {
 	import common
-	reverse_proxy /_matrix/* synapse:8008
-	reverse_proxy /_synapse/client/* synapse:8008
+	reverse_proxy /_matrix/* 127.0.0.1:18008
+	reverse_proxy /_synapse/client/* 127.0.0.1:18008
 }
 
-chat.fabiosouzadev.mywire.org, chat-fabiosouzadev.duckdns.org, http://:8084 {
+chat.fabiosouzadev.mywire.org, chat-fabiosouzadev.duckdns.org {
 	import common
-	reverse_proxy openwebui:8080
+	reverse_proxy 127.0.0.1:18084
 }
 
-ok.fabiosouzadev.mywire.org, ok.fabiosouzadev.ooguy.com, notes-fabiosouzadev.duckdns.org, http://:8085 {
+ok.fabiosouzadev.mywire.org, ok.fabiosouzadev.ooguy.com, notes-fabiosouzadev.duckdns.org {
 	import common
-	reverse_proxy openknowledge:8080
+	reverse_proxy 127.0.0.1:18085
 }
 
-hermes-api.fabiosouzadev.mywire.org, hermes-api.fabiosouzadev.ooguy.com, http://:8642 {
+hermes-api.fabiosouzadev.mywire.org, hermes-api.fabiosouzadev.ooguy.com {
 	import common
-	reverse_proxy hermes:8642 {
+	reverse_proxy 127.0.0.1:18642 {
 		transport http {
 			read_timeout 300s
 			write_timeout 300s
@@ -50,39 +50,37 @@ hermes-api.fabiosouzadev.mywire.org, hermes-api.fabiosouzadev.ooguy.com, http://
 	}
 }
 
-hermes.fabiosouzadev.mywire.org, hermes.fabiosouzadev.ooguy.com, http://:9119 {
+hermes.fabiosouzadev.mywire.org, hermes.fabiosouzadev.ooguy.com {
 	import common
-	reverse_proxy hermes:9119
+	reverse_proxy 127.0.0.1:19119
 }
 
-hindsight.fabiosouzadev.mywire.org, hindsight-fabiosouzadev.publicvm.com, hindsight.fabiosouzadev.remotewire.net, hindsight.fabiosouzadev.ooguy.com, http://:9999 {
+hindsight.fabiosouzadev.mywire.org, hindsight-fabiosouzadev.publicvm.com,
+hindsight.fabiosouzadev.remotewire.net, hindsight.fabiosouzadev.ooguy.com {
 	import common
 
 	handle /v1/* {
-		reverse_proxy hindsight:8888
+		reverse_proxy 127.0.0.1:18888
 	}
 
 	handle /mcp/* {
-		reverse_proxy hindsight:8888
+		reverse_proxy 127.0.0.1:18888
 	}
 
 	handle {
-		reverse_proxy hindsight:9999
+		reverse_proxy 127.0.0.1:19999
 	}
 }
 
-omniroute.fabiosouzadev.mywire.org, omniroute.fabiosouzadev.ooguy.com, omniroute-fabiosouzadev.duckdns.org, http://:20128 {
+omniroute.fabiosouzadev.mywire.org, omniroute.fabiosouzadev.ooguy.com,
+omniroute-fabiosouzadev.duckdns.org {
 	import common
-	reverse_proxy omniroute:20128
+	reverse_proxy 127.0.0.1:12028
 }
 
-omniroute-api.fabiosouzadev.mywire.org, http://:20129 {
+omniroute-api.fabiosouzadev.mywire.org {
 	import common
-
-	# reverse_proxy omniroute:20129 {
-	#     health_uri /
-	# }
-	reverse_proxy omniroute:20129
+	reverse_proxy 127.0.0.1:12029
 }
 
 http://:20132 {
@@ -92,5 +90,5 @@ http://:20132 {
 	#     health_uri /
 	# }
 
-	reverse_proxy omniroute:20132
+	reverse_proxy 127.0.0.1:12032
 }

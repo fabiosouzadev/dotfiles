@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     ports:
       # Host Port:Container Port
-      - 5001:5001
+      - "127.0.0.1:15001:5001"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - {{ .chezmoi.homeDir }}/.local/share/apps/dockge:/app/data

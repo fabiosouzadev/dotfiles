@@ -209,9 +209,9 @@ services:
     # edge-network, we can later remove these ports completely.
     #
 
-    expose:
-      - "8888"
-      - "9999"
+    ports:
+      - "127.0.0.1:18888:8888"
+      - "127.0.0.1:19999:9999"
 
 
     # ==========================================================

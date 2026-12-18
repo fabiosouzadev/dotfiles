@@ -7,7 +7,7 @@ services:
       - /home/ubuntu/.local/share/apps/uptime-kuma:/app/data
       - /var/run/docker.sock:/var/run/docker.sock
     ports:
-      - 3001:3001
+      - "127.0.0.1:13001:3001"
     networks:
       - edge-network
 networks:
