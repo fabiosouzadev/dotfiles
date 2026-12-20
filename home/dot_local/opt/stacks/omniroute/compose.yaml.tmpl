@@ -6,9 +6,6 @@ services:
       replicas: 1
     restart: unless-stopped
     stop_grace_period: 40s
-    # depends_on:
-    #   chatgpt-web-codex-browser:
-    #     condition: service_started
     env_file: .env
     environment:
       # Enviroment
@@ -24,7 +21,7 @@ services:
       - API_HOST=0.0.0.0
       - LIVE_WS_PORT=20132
       - OMNIROUTE_ENABLE_LIVE_WS=true
-      - LIVE_WS_ALLOWED_HOSTS=localhost,omniroute,127.0.0.1,193.123.97.209,https://omniroute-fabiosouzadev.duckdns.org,https://omniroute.fabiosouzadev.mywire.org
+      - LIVE_WS_ALLOWED_HOSTS=localhost,omniroute,127.0.0.1,193.123.97.209,https://omniroute.fabiosouzadev.mywire.org
       - BASE_URL=http://127.0.0.1:20128
       - OMNIROUTE_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
       - NEXT_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
@@ -36,44 +33,14 @@ services:
       - ALLOW_API_KEY_REVEAL=true
       # Redis
       - REDIS_URL=redis://redis:6379/0
-      - QUOTA_STORE_DRIVER=redis # sqlite | redis
-      - QUOTA_STORE_REDIS_URL=redis://redis:6379/0 #(apenas quando driver=redis)
       # qdrant
-      - QDRANT_ENABLED=true
-      - QDRANT_HOST=qdrant
-      - QDRANT_PORT=6333
-      - QDRANT_GRPC_PORT=6334
-      - QDRANT_COLLECTION=omniroute-memory
-      - QDRANT_EMBEDDING_MODEL=mistral/mistral-embed
-      - QDRANT_VECTOR_SIZE=1024
-      - QDRANT_HNSW_EF_CONSTRUCT=100
       - QDRANT_API_KEY=${QDRANT_API_KEY}
-      #### Price Sync
-      - PRICING_SYNC_ENABLED=true
-      - PRICING_SYNC_SOURCES=litellm
-      - PRICING_SYNC_INTERVAL=43200
-      #### Models dev sync
-      - MODELS_DEV_SYNC_ENABLED=true
-      - MODELS_DEV_SYNC_INTERVAL=43200
-      - CONTEXT_WINDOW_RECONCILE_INTERVAL=43200
-      #### ARENA SYNC
-      - ARENA_ELO_SYNC_INTERVAL=43200
-      - ARENA_ELO_SYNC_ENABLED=false #Erro nesta versão
-      #### RAM
-      - OMNIROUTE_MEMORY_MB=512
-      - NODE_OPTIONS=--max-old-space-size=512
-      #Rate limit
-      - RATE_LIMIT_MAX_WAIT_MS=600000 #15000
-      #Healthcheck
-      - PROXY_HEALTH_INTERVAL_MS=43200000
-      - OMNIROUTE_DISABLE_CREDENTIAL_HEALTH_CHECK=false
-      - OMNIROUTE_DISABLE_TOKEN_HEALTHCHECK=false
     ports:
       - "127.0.0.1:12028:20128"
       - "127.0.0.1:12029:20129"
       - "127.0.0.1:12032:20132"
     volumes:
-      - {{ .chezmoi.homeDir }}/.local/opt/stacks/omniroute/data:/app/data
+      - {{ .chezmoi.homeDir }}/.omniroute/data:/app/data
     healthcheck:
       test:
         - CMD
@@ -87,36 +54,11 @@ services:
       - qdrant-network
       - edge-network
       - redis-network
-      # - chatgpt-web-codex-network
       - omniroute-network
 
-
-  # chatgpt-web-codex-browser:
-  #   build:
-  #     context: https://github.com/diegosouzapw/OmniRoute.git#release/v3.8.51
-  #     dockerfile: docker/chatgpt-web-codex-browser/Dockerfile
-  #   image: omniroute:chatgpt-web-codex-browser
-  #   env_file: .env
-  #   restart: unless-stopped
-  #   shm_size: "2gb"
-  #   environment:
-  #     CDP_PROXY_TOKEN: ${CDP_PROXY_TOKEN}
-  #   volumes:
-  #     - chatgpt-web-codex-browser-data:/browser-profile
-  #   networks:
-  #     - chatgpt-web-codex-network
-
-# volumes:
-#   chatgpt-web-codex-browser-data: null
 networks:
   omniroute-network:
     name: omniroute-network
-  # SECURITY (#13679): dedicated network for the unauthenticated-by-default
-  # CDP proxy sidecar (docker/chatgpt-web-codex-browser/cdp-proxy.mjs) —
-  # shared only with omniroute-web, not with redis/qdrant/bifrost/cliproxyapi/
-  # codex-app-server or any other sibling on the implicit default network.
-  # chatgpt-web-codex-network:
-  #   name: chatgpt-web-codex-network
   edge-network:
     external: true
   qdrant-network:

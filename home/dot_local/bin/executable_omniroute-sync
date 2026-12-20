@@ -72,7 +72,7 @@ set -euo pipefail
 #   OMNIROUTE_HOME
 #   OMNIROUTE_DATA_DIR
 #
-OMNIROUTE_HOME="${OMNIROUTE_HOME:-${HOME}/.local/opt/stacks/omniroute}"
+OMNIROUTE_HOME="${OMNIROUTE_HOME:-${HOME}/.omniroute}"
 
 OMNIROUTE_DATA_DIR="${OMNIROUTE_DATA_DIR:-${OMNIROUTE_HOME}/data}"
 
@@ -447,7 +447,7 @@ Variáveis opcionais:
       Diretório da instalação no host.
 
       Default:
-      \$HOME/.local/opt/stacks/omniroute
+      \$HOME/.omniroute
 
   OMNIROUTE_DATA_DIR
       Diretório de runtime no host.
