@@ -11,7 +11,9 @@ services:
     networks:
       - edge-network
 volumes:
-  ollama_data: null
+  ollama-data:
+    name: ollama-data
+
 networks:
   edge-network:
     external: true
