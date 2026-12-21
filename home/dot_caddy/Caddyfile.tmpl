@@ -87,13 +87,3 @@ omniroute-api.fabiosouzadev.mywire.org {
 	import common
 	reverse_proxy 127.0.0.1:12029
 }
-
-http://:20132 {
-	import common
-
-	# reverse_proxy omniroute:20132 {
-	#     health_uri /
-	# }
-
-	reverse_proxy 127.0.0.1:12032
-}

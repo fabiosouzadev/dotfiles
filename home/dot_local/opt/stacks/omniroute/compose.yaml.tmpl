@@ -1,6 +1,6 @@
 services:
   omniroute:
-    image: ghcr.io/cheaper-inference/omniroute:3.8.55-web-bun
+    image: ghcr.io/cheaper-inference/omniroute:3.8.56-web-bun
     container_name: omniroute
     deploy:
       replicas: 1
@@ -23,19 +23,17 @@ services:
 
       ## URL
       - NEXT_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
-      - OMNIROUTE_PUBLIC_URL=https://omniroute.fabiosouzadev.mywire.org
       - OMNIROUTE_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
       - OMNIROUTE_PUBLIC_API_BASE_URL=https://omniroute-api.fabiosouzadev.mywire.org
 
       ## WS
       - LIVE_WS_PORT=20132
-      - LIVE_WS_HOST=0.0.0.0
-      - LIVE_WS_ALLOWED_ORIGINS=https://omniroute.fabiosouzadev.mywire.org,
+      - LIVE_WS_HOST=127.0.0.1
       
     ports:
       - "127.0.0.1:12028:20128"
       - "127.0.0.1:12029:20129"
-      - "127.0.0.1:12032:20132"
+
     volumes:
       - {{ .chezmoi.homeDir }}/.omniroute/data:/app/data
     healthcheck:
