@@ -5,13 +5,10 @@ services:
     restart: unless-stopped
     command: >
       redis-server
-      --save 60 1
-      --appendonly yes
-      --loglevel warning
       --maxmemory 512mb
       --maxmemory-policy allkeys-lru
-      --databases 16
-      --protected-mode no
+      --activedefrag yes
+      --save 300 1
     volumes:
       - redis-data:/data
     healthcheck:

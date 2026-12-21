@@ -31,6 +31,11 @@ services:
       ## WS
       - LIVE_WS_PORT=20132
       - LIVE_WS_HOST=127.0.0.1
+
+      ## REDIS
+      - REDIS_URL=redis://redis:6379
+      - QUOTA_STORE_DRIVER=redis
+      - QUOTA_STORE_REDIS_URL=redis://redis:6379
       
     ports:
       - "127.0.0.1:12028:20128"
