@@ -7,34 +7,30 @@ services:
     restart: unless-stopped
     stop_grace_period: 40s
     env_file: .env
-    environment:
+    environment: # (See: https://github.com/cheaper-inference/OmniRoute/blob/release/v3.8.56/.env.example)
       # Enviroment
-      - APP_LOG_LEVEL=debug
       - NODE_ENV=production
-      # Configs
-      - DATA_DIR=/app/data
-      - PORT=20128
-      - DASHBOARD_PORT=20128
-      - PROD_DASHBOARD_PORT=20128
-      - API_PORT=20129
-      - PROD_API_PORT=20129
-      - API_HOST=0.0.0.0
-      - LIVE_WS_PORT=20132
-      - OMNIROUTE_ENABLE_LIVE_WS=true
-      - LIVE_WS_ALLOWED_HOSTS=localhost,omniroute,127.0.0.1,193.123.97.209,https://omniroute.fabiosouzadev.mywire.org
-      - BASE_URL=http://127.0.0.1:20128
-      - OMNIROUTE_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
-      - NEXT_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
-      - CORS_ORIGIN=https://omniroute.fabiosouzadev.mywire.org
-      - ENABLE_TLS_FINGERPRINT=true
-      - CLI_COMPAT_ALL=1
-      # Security
+      - OMNIROUTE_USE_TURBOPACK=1
+
+      # Api Key
       - REQUIRE_API_KEY=true
       - ALLOW_API_KEY_REVEAL=true
-      # Redis
-      - REDIS_URL=redis://redis:6379/0
-      # qdrant
-      - QDRANT_API_KEY=${QDRANT_API_KEY}
+      
+      # Split config
+      - API_PORT=20129
+      - API_HOST=0.0.0.0
+      - DASHBOARD_PORT=20128
+
+      ## URL
+      - NEXT_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
+      - OMNIROUTE_PUBLIC_BASE_URL=https://omniroute.fabiosouzadev.mywire.org
+      - OMNIROUTE_PUBLIC_API_BASE_URL=https://omniroute-api.fabiosouzadev.mywire.org
+
+      ## WS
+      - LIVE_WS_PORT=20132
+      - LIVE_WS_HOST=0.0.0.0
+      - LIVE_WS_ALLOWED_ORIGINS=https://omniroute.fabiosouzadev.mywire.org,
+      
     ports:
       - "127.0.0.1:12028:20128"
       - "127.0.0.1:12029:20129"
