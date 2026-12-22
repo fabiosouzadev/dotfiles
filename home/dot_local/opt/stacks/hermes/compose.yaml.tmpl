@@ -25,6 +25,8 @@ services:
       - hindsight-network
       - camofox-network
       - openknowledge-network
+      - omniroute-network
+      
     shm_size: 1g  
     deploy:
       resources:
@@ -35,6 +37,10 @@ networks:
   edge-network:
     external: true
     name: edge-network
+
+  omniroute-network:
+    external: true
+    name: omniroute-network
   
   camofox-network:
     external: true
