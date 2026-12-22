@@ -1758,9 +1758,9 @@ mcp_servers:
       - "mcp-remote"
       - "https://ok.fabiosouzadev.mywire.org/mcp"
   omniroute
-      url: http://omniroute/api/mcp/stream,
-      headers:
-        Authorization: ${OMNIROUTE_API_KEY}
+    url: http://omniroute/api/mcp/stream,
+    headers:
+      Authorization: ${OMNIROUTE_API_KEY}
 
 # Sampling (server-initiated LLM requests) — enabled by default.
 # Per-server config under the 'sampling' key:
