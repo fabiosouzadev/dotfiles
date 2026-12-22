@@ -117,7 +117,7 @@ model:
 
   # API configuration (falls back to OPENROUTER_API_KEY env var)
   # api_key: "your-key-here"  # Uncomment to set here instead of .env
-  base_url: "${OMNIROUTE_URL}/v1"
+  base_url: "${OMNIROUTE_API_URL}"
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness
@@ -1761,9 +1761,6 @@ mcp_servers:
     url: ${OMNIROUTE_MCP_URL}
     headers:
       Authorization: "Bearer ${OMNIROUTE_API_KEY}"
-    {{- /* tools:
-      prompts: true
-      resources: true */}}
 
 # Sampling (server-initiated LLM requests) — enabled by default.
 # Per-server config under the 'sampling' key:
@@ -2544,7 +2541,7 @@ updates:
 #   # re-minting during a session, use `providers.<name>.key_cmd` instead.
 custom_providers:
   - name: Omniroute
-    base_url: ${OMNIROUTE_URL}/v1
+    base_url: ${OMNIROUTE_API_URL}
     key_env: OMNIROUTE_API_KEY
     model: agentic
 web:
