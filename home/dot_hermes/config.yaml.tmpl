@@ -1759,7 +1759,7 @@ mcp_servers:
       - "https://ok.fabiosouzadev.mywire.org/mcp"
   omniroute:
     type: streamable-http
-    url: http://omniroute:20129/api/mcp/stream/
+    url: ${OMNIROUTE_URL}/api/mcp/stream
     headers:
       Authorization: ${OMNIROUTE_API_KEY}
 
