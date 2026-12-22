@@ -1761,9 +1761,9 @@ mcp_servers:
     url: ${OMNIROUTE_MCP_URL}
     headers:
       Authorization: "Bearer ${OMNIROUTE_API_KEY}"
-    tools:
+    {{- /* tools:
       prompts: true
-      resources: true
+      resources: true */}}
 
 # Sampling (server-initiated LLM requests) — enabled by default.
 # Per-server config under the 'sampling' key:
