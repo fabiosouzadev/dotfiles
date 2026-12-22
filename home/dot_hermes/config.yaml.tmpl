@@ -1760,7 +1760,7 @@ mcp_servers:
   omniroute:
     url: "https://omniroute.fabiosouzadev.mywire.org/api/mcp/stream"
     headers:
-      Authorization: ${OMNIROUTE_API_KEY}
+      Authorization: "Bearer ${OMNIROUTE_API_KEY}"
 
 # Sampling (server-initiated LLM requests) — enabled by default.
 # Per-server config under the 'sampling' key:
