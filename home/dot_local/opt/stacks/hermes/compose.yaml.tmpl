@@ -17,8 +17,9 @@ services:
     environment:
       - PUID={{ .chezmoi.uid }}
       - PGID={{ .chezmoi.gid }}
-      - OMNIROUTE_BASE_URL=http://omniroute:20129/v1
+      - OMNIROUTE_URL=http://omniroute:20129
       - CAMOFOX_URL=http://camofox:9377
+      - SYNAPSE_URL=http://synapse:8008
       - HERMES_DASHBOARD=1
     networks:
       - edge-network
@@ -26,6 +27,7 @@ services:
       - camofox-network
       - openknowledge-network
       - omniroute-network
+      - synapse-network
       
     shm_size: 1g  
     deploy:
@@ -41,6 +43,10 @@ networks:
   omniroute-network:
     external: true
     name: omniroute-network
+
+  synapse-network:
+    external: true
+    name: synapse-network
   
   camofox-network:
     external: true

@@ -117,7 +117,7 @@ model:
 
   # API configuration (falls back to OPENROUTER_API_KEY env var)
   # api_key: "your-key-here"  # Uncomment to set here instead of .env
-  base_url: "http://omniroute:20129/v1"
+  base_url: "${OMNIROUTE_URL}/v1"
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness
@@ -1758,7 +1758,7 @@ mcp_servers:
       - "mcp-remote"
       - "https://ok.fabiosouzadev.mywire.org/mcp"
   omniroute:
-    url: http://omniroute:20129/api/mcp/stream
+    url: ${OMNIROUTE_URL}/api/mcp/stream/
     headers:
       Authorization: "Bearer ${OMNIROUTE_API_KEY}"
 
@@ -2541,7 +2541,7 @@ updates:
 #   # re-minting during a session, use `providers.<name>.key_cmd` instead.
 custom_providers:
   - name: Omniroute
-    base_url: http://omniroute:20129/v1
+    base_url: ${OMNIROUTE_URL}/v1
     key_env: OMNIROUTE_API_KEY
     model: agentic
 web:
