@@ -1761,7 +1761,7 @@ mcp_servers:
     type: streamable-http
     url: http://omniroute:20129/api/mcp/stream/
     headers:
-      Authorization: "Bearer ${OMNIROUTE_API_KEY}"
+      Authorization: ${OMNIROUTE_API_KEY}
 
 # Sampling (server-initiated LLM requests) — enabled by default.
 # Per-server config under the 'sampling' key:
