@@ -1,0 +1,50 @@
+{{/*
+
+-- VERSÃO ATUAL: Mais recursos
+
+*/}}
+
+services:
+  minio:
+    image: quay.io/minio/aistor/minio:RELEASE.2026-09-19T17-05-25Z
+    container_name: minio
+    restart: unless-stopped
+    stop_grace_period: 40s
+    
+    command: server /mnt/data --console-address ":9001" --license /minio.license
+
+    env_file:
+      - .env
+
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      TZ: "America/Sao_Paulo"
+      
+    ports:
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
+
+    volumes:
+      - minio-data:/mnt/data
+      - ./minio.license:/minio.license
+
+    networks:
+      - minio-network
+      - edge-network
+
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  minio-data:
+    name: minio-data
+
+networks:
+  minio-network:
+    name: minio-network
+  edge-network:
+    external: true
