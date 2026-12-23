@@ -1,6 +1,6 @@
 services:
   minio:
-    image: quay.io/minio/minio
+    image: alpine/minio:RELEASE.2025-10-15T17-29-55Z
     container_name: minio
     restart: unless-stopped
     stop_grace_period: 40s
