@@ -1,11 +1,15 @@
 services:
   minio:
-    image: bitnami/minio:latest
+    image: quay.io/minio/minio
     container_name: minio
     restart: unless-stopped
     stop_grace_period: 40s
+    
+    command: server /data --console-address ":9001"
+
     env_file:
       - .env
+
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
