@@ -1,0 +1,34 @@
+services:
+  minio:
+    image: bitnami/minio:latest
+    container_name: minio
+    restart: unless-stopped
+    stop_grace_period: 40s
+    env_file:
+      - .env
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      
+    ports:
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
+
+    volumes:
+      - minio_data:/data
+
+    networks:
+      - minio-network
+      - edge-network
+
+volumes:
+  minio-data:
+    name: minio-data
+
+networks:
+  minio-network:
+    name: minio-network
+  edge-network:
+    external: true
+  qdrant-network:
+    external: true
