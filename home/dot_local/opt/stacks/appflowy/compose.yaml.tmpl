@@ -90,13 +90,17 @@ services:
       appflowy_cloud:
         condition: service_healthy
     environment:
-      
+      APPFLOWY_INDEXER_ENABLED: "true"
+
       #Postgres
       APPFLOWY_WORKER_DATABASE_URL: ${DATABASE_URL}
       APPFLOWY_WORKER_DATABASE_NAME: ${POSTGRES_DB}
+      APPFLOWY_INDEXER_DATABASE_URL: ${POSTGRES_DB}
       
       #Redis
       REDIS_URL: ${REDIS_URL}
+      APPFLOWY_WORKER_REDIS_URL: ${REDIS_URL}
+      APPFLOWY_INDEXER_REDIS_URL: ${REDIS_URL}
       
       S3_ENDPOINT: ${S3_ENDPOINT}
       S3_BUCKET: ${S3_BUCKET}
@@ -140,6 +144,7 @@ services:
       MCP_PATH: /mcp
     networks:
       - appflowy-network
+      - redis-network
       - postgres-network
 
 networks:
