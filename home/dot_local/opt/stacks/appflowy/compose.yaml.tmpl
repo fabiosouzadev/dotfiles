@@ -35,7 +35,7 @@ services:
       APPFLOWY_S3_PRESIGNED_URL_ENDPOINT: ${APPFLOWY_S3_PRESIGNED_URL_ENDPOINT}
       
       # GoTrue
-      APPFLOWY_GOTRUE_BASE_URL: http://appflowy_gotrue:9999
+      APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
       APPFLOWY_GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
       APPFLOWY_OUTBOUND_OFF: "true"
 
@@ -133,7 +133,7 @@ services:
         condition: service_healthy
     environment:
       APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
-      APPFLOWY_GOTRUE_BASE_URL: http://appflowy_gotrue:9999
+      APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
       APPFLOWY_WORKER_DATABASE_URL: ${DATABASE_URL}
       APPFLOWY_WORKER_DATABASE_NAME: ${POSTGRES_DB}
 
@@ -170,6 +170,22 @@ services:
       APPFLOWY_S3_REGION: ${S3_REGION}
       APPFLOWY_S3_PRESIGNED_URL_ENDPOINT: ${APPFLOWY_S3_PRESIGNED_URL_ENDPOINT}
     
+    networks:
+      - appflowy-network
+      - redis-network
+      - postgres-network
+      - minio-network
+
+  appflowy_web:
+    restart: on-failure
+    image: appflowyinc/appflowy_web::0.23.2
+    depends_on:
+      appflowy_cloud:
+        condition: service_healthy
+    environment:
+      APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
+      APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
+      APPFLOWY_WS_BASE_URL: ${APPFLOWY_WEBSOCKET_BASE_URL}
     networks:
       - appflowy-network
       - redis-network
