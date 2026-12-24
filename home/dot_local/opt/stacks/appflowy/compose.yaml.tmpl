@@ -3,8 +3,6 @@ services:
     image: appflowyinc/appflowy_cloud:latest
     container_name: appflowy_cloud
     restart: unless-stopped
-    depends_on:
-      - appflowy_worker
 
     env_file:
       - .env
