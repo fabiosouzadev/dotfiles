@@ -155,6 +155,7 @@ services:
     environment:
       APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
       APPFLOWY_DATABASE_URL: ${DATABASE_URL}
+      APPFLOWY_REDIS_URI: ${APPFLOWY_REDIS_URI}
       MCP_PATH: /mcp
     networks:
       - appflowy-network
