@@ -19,6 +19,17 @@ uptime.fabiosouzadev.mywire.org  {
 	reverse_proxy 127.0.0.1:13001
 }
 
+omniroute.fabiosouzadev.mywire.org, omniroute.fabiosouzadev.ooguy.com,
+omniroute-fabiosouzadev.duckdns.org {
+	import common
+	reverse_proxy 127.0.0.1:12028
+}
+
+omniroute-api.fabiosouzadev.mywire.org {
+	import common
+	reverse_proxy 127.0.0.1:12029
+}
+
 dockage.fabiosouzadev.mywire.org {
 	import common
 	reverse_proxy 127.0.0.1:15001
@@ -77,16 +88,7 @@ hindsight.fabiosouzadev.remotewire.net, hindsight.fabiosouzadev.ooguy.com {
 	}
 }
 
-omniroute.fabiosouzadev.mywire.org, omniroute.fabiosouzadev.ooguy.com,
-omniroute-fabiosouzadev.duckdns.org {
-	import common
-	reverse_proxy 127.0.0.1:12028
-}
 
-omniroute-api.fabiosouzadev.mywire.org {
-	import common
-	reverse_proxy 127.0.0.1:12029
-}
 
 minio-api.fabiosouzadev.mywire.org {
 	import common
@@ -100,5 +102,5 @@ minio.fabiosouzadev.mywire.org {
 
 appflowy.fabiosouzadev.mywire.org {
     import common
-	reverse_proxy appflowy_cloud:8000
+	reverse_proxy 127.0.0.1:18086
 }

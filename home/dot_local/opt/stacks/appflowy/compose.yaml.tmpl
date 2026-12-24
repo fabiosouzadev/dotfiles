@@ -10,7 +10,6 @@ services:
       - .env
       
     environment:
-
       APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
       APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
       APPFLOWY_PORT: "8000"
@@ -39,6 +38,9 @@ services:
       APPFLOWY_GOTRUE_BASE_URL: http://appflowy_gotrue:9999
       APPFLOWY_GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
       APPFLOWY_OUTBOUND_OFF: "true"
+
+    ports:
+      - 127.0.0.1:18086:8000
 
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://127.0.0.1:8000/api/health"]
