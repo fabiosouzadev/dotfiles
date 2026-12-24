@@ -1,6 +1,6 @@
 services:
   appflowy_cloud:
-    image: appflowyinc/appflowy_cloud:latest
+    image: appflowyinc/appflowy_cloud:0.23.3
     container_name: appflowy_cloud
     restart: unless-stopped
 
@@ -38,7 +38,7 @@ services:
       - edge-network
 
   appflowy_worker:
-    image: appflowyinc/appflowy_worker:latest
+    image: appflowyinc/appflowy_worker:0.23.3
     container_name: appflowy_worker
     restart: unless-stopped
     depends_on:
@@ -55,7 +55,7 @@ services:
       - edge-network
 
   appflowy_admin:
-    image: appflowyinc/appflowy_admin_frontend:latest
+    image: appflowyinc/admin_frontend:0.23.3
     container_name: appflowy_admin
     restart: unless-stopped
     environment:
@@ -64,7 +64,7 @@ services:
       - appflowy-network
 
   appflowy_mcp:
-    image: appflowyinc/appflowy_mcp:latest
+    image: appflowyinc/appflowy_mcp:0.23.3
     container_name: appflowy_mcp
     restart: unless-stopped
     environment:
