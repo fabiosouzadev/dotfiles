@@ -10,6 +10,7 @@ services:
     environment:
 
       APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
+      APPFLOWY_WEB_URL: ${APPFLOWY_BASE_URL}
       APPFLOWY_PORT: "8000"
 
       #Postgres
@@ -27,7 +28,7 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY}
       
       #Gotrue
-      GOTRUE_URL: ${GOTRUE_URL}
+      APPFLOWY_GOTRUE_BASE_URL: ${GOTRUE_URL}
       GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
       APPFLOWY_OUTBOUND_OFF: true
     
