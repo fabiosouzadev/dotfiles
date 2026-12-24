@@ -53,6 +53,7 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY}
     networks:
       - appflowy-network
+      - postgres-network
       - edge-network
 
   appflowy_admin:
@@ -63,15 +64,18 @@ services:
       APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
     networks:
       - appflowy-network
+      - postgres-network
 
   appflowy_mcp:
     image: appflowyinc/appflowy_mcp:0.23.3
     container_name: appflowy_mcp
     restart: unless-stopped
     environment:
+      APPFLOWY_WEB_URL: ${APPFLOWY_BASE_URL}
       MCP_PATH: /mcp
     networks:
       - appflowy-network
+      - postgres-network
 
 networks:
   appflowy-network:
