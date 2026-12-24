@@ -66,6 +66,9 @@ services:
     restart: unless-stopped
     environment:
       APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
+      APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
+      APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
+      GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
     networks:
       - appflowy-network
       - postgres-network
@@ -78,7 +81,7 @@ services:
       APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
       #Postgres
       APPFLOWY_DATABASE_URL: ${DATABASE_URL}
-      
+
       MCP_PATH: /mcp
     networks:
       - appflowy-network
