@@ -143,6 +143,11 @@ services:
     image: appflowyinc/appflowy_mcp:0.23.3
     container_name: appflowy_mcp
     restart: unless-stopped
+    
+    depends_on:
+      appflowy_cloud:
+        condition: service_healthy
+
     env_file:
       - .env
     environment:
