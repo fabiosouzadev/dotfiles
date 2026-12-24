@@ -178,6 +178,7 @@ services:
 
   appflowy_web:
     restart: on-failure
+    container_name: appflowy_web
     image: appflowyinc/appflowy_web:0.23.2
     depends_on:
       appflowy_cloud:
