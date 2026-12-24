@@ -29,3 +29,13 @@ run_sql "GRANT ALL PRIVILEGES ON DATABASE synapse TO synapse;"
 
 # Conceder permissões no schema public do banco synapse
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "synapse" -c "GRANT ALL ON SCHEMA public TO synapse;"
+
+# ------------------------------------------------------------
+# 3. Appflow: Criar Usuário e Banco
+# ------------------------------------------------------------
+run_sql "CREATE USER appflowy WITH PASSWORD '${APPFLOWY_POSTGRES_PASSWORD}';"
+run_sql "CREATE DATABASE appflowy OWNER hindsight;"
+run_sql "GRANT ALL PRIVILEGES ON DATABASE appflowy TO appflowy;"
+
+# Conceder permissões no schema public do banco hindsight
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "appflowy" -c "GRANT ALL ON SCHEMA public TO appflowy;"

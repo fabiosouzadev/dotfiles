@@ -1,11 +1,11 @@
 services:
   minio:
-    image: alpine/minio:RELEASE.2025-10-15T17-29-55Z
+    image: appflowyinc/minio:RELEASE.2025-09-07T16-13-09Z
     container_name: minio
     restart: unless-stopped
     stop_grace_period: 40s
     
-    command: server /tmp/minio --console-address ":9001"
+    command: server /data --console-address ":9001"
 
     env_file:
       - .env
@@ -14,6 +14,7 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       TZ: "America/Sao_Paulo"
+      MINIO_UPDATE: off
       
     ports:
       - "127.0.0.1:19000:9000"
@@ -38,6 +39,7 @@ volumes:
 
 networks:
   minio-network:
+    driver: bridge
     name: minio-network
   edge-network:
     external: true

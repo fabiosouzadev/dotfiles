@@ -17,6 +17,7 @@ services:
       # Variáveis que serão lidas dentro do script init-databases.sh:
       HINDSIGHT_POSTGRES_PASSWORD: ${HINDSIGHT_POSTGRES_PASSWORD}
       SYNAPSE_POSTGRES_PASSWORD: ${SYNAPSE_POSTGRES_PASSWORD}
+      APPFLOWY_POSTGRES_PASSWORD: ${APPFLOWY_POSTGRES_PASSWORD}
 
     volumes:
       - postgres-data:/var/lib/postgresql
