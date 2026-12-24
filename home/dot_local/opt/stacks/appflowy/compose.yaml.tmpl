@@ -3,7 +3,8 @@ services:
     image: appflowyinc/appflowy_cloud:0.23.3
     container_name: appflowy_cloud
     restart: unless-stopped
-
+    depends_on:
+      - appflowy_gotrue
     env_file:
       - .env
       
@@ -31,6 +32,13 @@ services:
       APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
       GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
       APPFLOWY_OUTBOUND_OFF: true
+
+  appflowy_gotrue:
+    image: appflowyinc/gotrue:0.23.3
+    container_name: appflowy_gotrue
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
     
     networks:
       - appflowy-network
