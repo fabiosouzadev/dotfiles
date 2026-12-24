@@ -88,6 +88,17 @@ omniroute-api.fabiosouzadev.mywire.org {
 	reverse_proxy 127.0.0.1:12029
 }
 
+minio-api.fabiosouzadev.mywire.org {
+	import common
+    reverse_proxy 127.0.0.1:19000
+}
+
+minio.fabiosouzadev.mywire.org {
+	import common
+    reverse_proxy 127.0.0.1:19001
+}
+
 appflowy.fabiosouzadev.mywire.org {
-    reverse_proxy appflowy_cloud:8000
+    import common
+	reverse_proxy appflowy_cloud:8000
 }
