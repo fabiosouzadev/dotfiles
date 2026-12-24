@@ -4,7 +4,8 @@ services:
     container_name: appflowy_cloud
     restart: unless-stopped
     depends_on:
-      - appflowy_gotrue
+      appflowy_gotrue:
+        condition: service_healthy
     env_file:
       - .env
       
@@ -19,31 +20,65 @@ services:
       
       #Redis
       REDIS_URL: ${REDIS_URL}
+      APPFLOWY_REDIS_URI: ${REDIS_URL}
       
       #Minio
-      APPFLOWY_S3_USE_MINIO: true
-      APPFLOWY_S3_CREATE_BUCKET: true
+      APPFLOWY_S3_USE_MINIO: "true"
+      APPFLOWY_S3_CREATE_BUCKET: "true"
       S3_ENDPOINT: ${S3_ENDPOINT}
       S3_BUCKET: ${S3_BUCKET}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}
       S3_SECRET_KEY: ${S3_SECRET_KEY}
+      APPFLOWY_S3_MINIO_URL: ${S3_ENDPOINT}
+      APPFLOWY_S3_BUCKET: ${S3_BUCKET}
+      APPFLOWY_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      APPFLOWY_S3_SECRET_KEY: ${S3_SECRET_KEY}
       
-      #Gotrue
-      APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
-      GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
-      APPFLOWY_OUTBOUND_OFF: true
+      # GoTrue
+      APPFLOWY_GOTRUE_BASE_URL: http://appflowy_gotrue:9999
+      APPFLOWY_GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
+      APPFLOWY_OUTBOUND_OFF: "true"
 
-  appflowy_gotrue:
-    image: appflowyinc/gotrue:0.23.3
-    container_name: appflowy_gotrue
-    environment:
-      DATABASE_URL: ${DATABASE_URL}
-      GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
-    
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     networks:
       - appflowy-network
       - postgres-network
       - redis-network
+      - minio-network
+      - edge-network
+
+  appflowy_gotrue:
+    image: appflowyinc/gotrue:0.23.2
+    container_name: appflowy_gotrue
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      GOTRUE_DB_DRIVER: postgres
+      DATABASE_URL: "${DATABASE_URL}?search_path=auth"
+      GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
+      GOTRUE_JWT_EXP: 604800
+      GOTRUE_JWT_ADMIN_GROUP_NAME: supabase_admin
+      GOTRUE_ADMIN_EMAIL: ${GOTRUE_ADMIN_EMAIL}
+      GOTRUE_ADMIN_PASSWORD: ${GOTRUE_ADMIN_PASSWORD}
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_SITE_URL: "appflowy-flutter://"
+      GOTRUE_URI_ALLOW_LIST: "**"
+      API_EXTERNAL_URL: ${APPFLOWY_BASE_URL}/gotrue
+      PORT: "9999"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    networks:
+      - appflowy-network
+      - postgres-network
       - edge-network
 
   appflowy_worker:
@@ -51,7 +86,8 @@ services:
     container_name: appflowy_worker
     restart: unless-stopped
     depends_on:
-      - appflowy_cloud
+      appflowy_cloud:
+        condition: service_healthy
     environment:
       
       #Postgres
@@ -68,6 +104,8 @@ services:
     networks:
       - appflowy-network
       - postgres-network
+      - redis-network
+      - minio-network
       - edge-network
 
   appflowy_admin:
@@ -75,10 +113,13 @@ services:
     container_name: appflowy_admin
     restart: unless-stopped
     depends_on:
-      - appflowy_cloud
+      appflowy_cloud:
+        condition: service_healthy
+      appflowy_gotrue:
+        condition: service_healthy
     environment:
       APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
-      APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
+      APPFLOWY_GOTRUE_BASE_URL: http://appflowy_gotrue:9999
       APPFLOWY_WORKER_DATABASE_URL: ${DATABASE_URL}
       APPFLOWY_WORKER_DATABASE_NAME: ${POSTGRES_DB}
 
@@ -90,11 +131,11 @@ services:
     image: appflowyinc/appflowy_mcp:0.23.3
     container_name: appflowy_mcp
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
-      #Postgres
       APPFLOWY_DATABASE_URL: ${DATABASE_URL}
-
       MCP_PATH: /mcp
     networks:
       - appflowy-network
