@@ -65,10 +65,9 @@ services:
     container_name: appflowy_admin
     restart: unless-stopped
     environment:
-      APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
-      APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
-      APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
-      GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
+      APPFLOWY_WORKER_DATABASE_URL: ${DATABASE_URL}
+      APPFLOWY_WORKER_DATABASE_NAME: ${POSTGRES_DB}
+
     networks:
       - appflowy-network
       - postgres-network
