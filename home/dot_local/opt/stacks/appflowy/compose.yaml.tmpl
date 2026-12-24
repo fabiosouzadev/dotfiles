@@ -47,8 +47,10 @@ services:
     environment:
       
       #Postgres
-      APPFLOWY_DATABASE_URL: ${DATABASE_URL}
+      APPFLOWY_WORKER_DATABASE_URL: ${DATABASE_URL}
+      APPFLOWY_WORKER_DATABASE_NAME: ${POSTGRES_DB}
       
+      #Redis
       REDIS_URL: ${REDIS_URL}
       
       S3_ENDPOINT: ${S3_ENDPOINT}
