@@ -14,7 +14,7 @@
 	}
 }
 
-uptime.fabiosouzadev.mywire.org  {
+uptime.fabiosouzadev.mywire.org {
 	import common
 	reverse_proxy 127.0.0.1:13001
 }
@@ -88,404 +88,402 @@ hindsight.fabiosouzadev.remotewire.net, hindsight.fabiosouzadev.ooguy.com {
 	}
 }
 
-
 minio-api.fabiosouzadev.mywire.org {
 	import common
-    reverse_proxy 127.0.0.1:19000
+	reverse_proxy 127.0.0.1:19000
 }
 
 minio.fabiosouzadev.mywire.org {
 	import common
-    reverse_proxy 127.0.0.1:19001
+	reverse_proxy 127.0.0.1:19001
 }
 
 appflowy.fabiosouzadev.mywire.org {
-
-    import common
+	import common
 	request_header X-Request-Id {http.request.uuid}
 
-    # --- GoTrue (Auth) ---
-    handle_path /gotrue/* {
-        uri strip_prefix /gotrue
-        reverse_proxy 127.0.0.1:18088 {
-            header_up Host {http.request.host}
-            header_up X-Request-Id {http.request.header.X-Request-Id}
-        }
-    }
+	# --- GoTrue (Auth) ---
+	handle_path /gotrue/* {
+		uri strip_prefix /gotrue
+		reverse_proxy 127.0.0.1:18088 {
+			header_up Host {http.request.host}
+			header_up X-Request-Id {http.request.header.X-Request-Id}
+		}
+	}
 
-    # --- WebSocket (appflowy_cloud) ---
-    handle /ws {
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
+	# --- WebSocket (appflowy_cloud) ---
+	handle /ws {
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
 
-            transport http {
-                read_timeout 86400s
-                write_timeout 86400s
-            }
-        }
-    }
+			transport http {
+				read_timeout 86400s
+				write_timeout 86400s
+			}
+		}
+	}
 
 	@mcp_root path /mcp
-    handle @mcp_root {
-        reverse_proxy 127.0.0.1:18002 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
+	handle @mcp_root {
+		reverse_proxy 127.0.0.1:18002 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
 
-            flush_interval -1
+			flush_interval -1
 
-            transport http {
-                read_timeout 3600s
-                write_timeout 3600s
-            }
-        }
-    }
+			transport http {
+				read_timeout 3600s
+				write_timeout 3600s
+			}
+		}
+	}
 
-    @mcp_api path /api/mcp
-    handle @mcp_api {
-        reverse_proxy 127.0.0.1:18002 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
+	@mcp_api path /api/mcp
+	handle @mcp_api {
+		reverse_proxy 127.0.0.1:18002 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
 
-            flush_interval -1
+			flush_interval -1
 
-            transport http {
-                read_timeout 3600s
-                write_timeout 3600s
-            }
-        }
-    }
+			transport http {
+				read_timeout 3600s
+				write_timeout 3600s
+			}
+		}
+	}
 
-    # Endpoint interno: não deve ser exposto.
-    @mcp_internal path /api/mcp/internal/ai/exchange
-    handle @mcp_internal {
-        respond 404
-    }
+	# Endpoint interno: não deve ser exposto.
+	@mcp_internal path /api/mcp/internal/ai/exchange
+	handle @mcp_internal {
+		respond 404
+	}
 
-    # MCP OAuth, client, member e owner APIs.
-    handle /api/mcp/* {
-        reverse_proxy 127.0.0.1:18002 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
+	# MCP OAuth, client, member e owner APIs.
+	handle /api/mcp/* {
+		reverse_proxy 127.0.0.1:18002 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
 
-            flush_interval -1
+			flush_interval -1
 
-            transport http {
-                read_timeout 3600s
-                write_timeout 3600s
-            }
-        }
-    }
+			transport http {
+				read_timeout 3600s
+				write_timeout 3600s
+			}
+		}
+	}
 
 	@mcp_discovery path \
-        /.well-known/oauth-authorization-server \
-        /.well-known/oauth-protected-resource \
-        /.well-known/oauth-protected-resource/* \
-        /.well-known/mcp.json \
-        /.well-known/openai-apps-challenge
+ /.well-known/oauth-authorization-server \
+ /.well-known/oauth-protected-resource \
+ /.well-known/oauth-protected-resource/* \
+ /.well-known/mcp.json \
+ /.well-known/openai-apps-challenge
 
-    handle @mcp_discovery {
-        reverse_proxy 127.0.0.1:18002 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
-        }
-    }
+	handle @mcp_discovery {
+		reverse_proxy 127.0.0.1:18002 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
 
-    @public_forms path /api/workspace/public-form/*
-    handle @public_forms {
-        @insecure protocol http
-        respond @insecure 403
+	@public_forms path /api/workspace/public-form/*
+	handle @public_forms {
+		@insecure protocol http
+		respond @insecure 403
 
-        request_body {
-            max_size 256KB
-        }
+		request_body {
+			max_size 256KB
+		}
 
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up Host {http.request.host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-Host {http.request.host}
-            header_up -Forwarded
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up Host {http.request.host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {http.request.host}
+			header_up -Forwarded
 
-            transport http {
-                dial_timeout 5s
-                write_timeout 30s
-                read_timeout 40s
-            }
-        }
-    }
+			transport http {
+				dial_timeout 5s
+				write_timeout 30s
+				read_timeout 40s
+			}
+		}
+	}
 
-    # Rejeita variações de maiúsculas/minúsculas.
-    @invalid_public_forms path_regexp invalid_forms (?i)^/api/workspace/public-form(?:/|$)
-    handle @invalid_public_forms {
-        respond 404
-    }
+	# Rejeita variações de maiúsculas/minúsculas.
+	@invalid_public_forms path_regexp invalid_forms (?i)^/api/workspace/public-form(?:/|$)
+	handle @invalid_public_forms {
+		respond 404
+	}
 
-    # =========================================================
-    # COMMERCIAL BILLING
-    # =========================================================
+	# =========================================================
+	# COMMERCIAL BILLING
+	# =========================================================
 
-    handle /api/commercial/billing/* {
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up Host {http.request.host}
-            header_up X-Forwarded-For {remote_host}
-        }
-    }
+	handle /api/commercial/billing/* {
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up Host {http.request.host}
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
 
-    # =========================================================
-    # USER VERIFICATION
-    # =========================================================
+	# =========================================================
+	# USER VERIFICATION
+	# =========================================================
 
-    handle /api/user/verify/* {
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up Host {http.request.host}
-            header_up X-Forwarded-For {remote_host}
-        }
-    }
+	handle /api/user/verify/* {
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up Host {http.request.host}
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
 
-    # =========================================================
-    # WORKSPACE PUBLISH
-    # =========================================================
+	# =========================================================
+	# WORKSPACE PUBLISH
+	# =========================================================
 
-    @workspace_publish path_regexp publish ^/api/workspace/[a-zA-Z0-9_-]+/publish$
-    handle @workspace_publish {
-        request_body {
-            max_size 256MB
-        }
+	@workspace_publish path_regexp publish ^/api/workspace/[a-zA-Z0-9_-]+/publish$
+	handle @workspace_publish {
+		request_body {
+			max_size 256MB
+		}
 
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up X-Forwarded-For {remote_host}
-            flush_interval -1
-        }
-    }
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up X-Forwarded-For {remote_host}
+			flush_interval -1
+		}
+	}
 
-    # =========================================================
-    # PRESENTATION TEMPLATE
-    # =========================================================
+	# =========================================================
+	# PRESENTATION TEMPLATE
+	# =========================================================
 
-    @presentation_template path_regexp template ^/api/presentation/[a-zA-Z0-9_-]+/template$
-    handle @presentation_template {
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up X-Forwarded-For {remote_host}
+	@presentation_template path_regexp template ^/api/presentation/[a-zA-Z0-9_-]+/template$
+	handle @presentation_template {
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up X-Forwarded-For {remote_host}
 
-            flush_interval -1
+			flush_interval -1
 
-            transport http {
-                read_timeout 1320s
-                write_timeout 1320s
-            }
-        }
-    }
+			transport http {
+				read_timeout 1320s
+				write_timeout 1320s
+			}
+		}
+	}
 
-    # =========================================================
-    # AI PRESENTATION
-    # =========================================================
+	# =========================================================
+	# AI PRESENTATION
+	# =========================================================
 
-    handle /api/presentation/* {
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
+	handle /api/presentation/* {
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
 
-            transport http {
-                read_timeout 1320s
-                write_timeout 1320s
-            }
-        }
-    }
+			transport http {
+				read_timeout 1320s
+				write_timeout 1320s
+			}
+		}
+	}
 
-    # =========================================================
-    # CHAT / STREAMING
-    # =========================================================
+	# =========================================================
+	# CHAT / STREAMING
+	# =========================================================
 
-    handle /api/chat* {
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up X-Forwarded-For {remote_host}
+	handle /api/chat* {
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up X-Forwarded-For {remote_host}
 
-            flush_interval -1
+			flush_interval -1
 
-            transport http {
-                read_timeout 600s
-                write_timeout 600s
-            }
-        }
-    }
+			transport http {
+				read_timeout 600s
+				write_timeout 600s
+			}
+		}
+	}
 
-    # =========================================================
-    # IMPORT
-    # =========================================================
+	# =========================================================
+	# IMPORT
+	# =========================================================
 
-    handle /api/import* {
-        request_body {
-            max_size 2GB
-        }
+	handle /api/import* {
+		request_body {
+			max_size 2GB
+		}
 
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up Host {http.request.host}
-            header_up X-Forwarded-For {remote_host}
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up Host {http.request.host}
+			header_up X-Forwarded-For {remote_host}
 
-            flush_interval -1
+			flush_interval -1
 
-            transport http {
-                read_timeout 600s
-                write_timeout 600s
-            }
-        }
-    }
+			transport http {
+				read_timeout 600s
+				write_timeout 600s
+			}
+		}
+	}
 
-    # =========================================================
-    # API DEFAULT
-    # =========================================================
+	# =========================================================
+	# API DEFAULT
+	# =========================================================
 
-    handle /api/* {
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up Host {http.request.host}
-            header_up X-Forwarded-For {remote_host}
-        }
-    }
+	handle /api/* {
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up Host {http.request.host}
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
 
-    # =========================================================
-    # SCIM 2.0
-    # =========================================================
+	# =========================================================
+	# SCIM 2.0
+	# =========================================================
 
-    handle /scim/* {
-        @insecure protocol http
-        respond @insecure 403
+	handle /scim/* {
+		@insecure protocol http
+		respond @insecure 403
 
-        reverse_proxy 127.0.0.1:18086{
-            header_up X-Forwarded-For {remote_host}
-        }
-    }
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
 
-    # =========================================================
-    # MINIO WEB CONSOLE
-    # =========================================================
+	# =========================================================
+	# MINIO WEB CONSOLE
+	# =========================================================
 
-    handle_path /minio/* {
-        reverse_proxy 127.0.0.1:19001 {
-            header_up Host {http.request.host}
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
-            header_up X-NginX-Proxy true
+	handle_path /minio/* {
+		reverse_proxy 127.0.0.1:19001 {
+			header_up Host {http.request.host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-NginX-Proxy true
 
-            transport http {
-                dial_timeout 300s
-            }
-        }
-    }
+			transport http {
+				dial_timeout 300s
+			}
+		}
+	}
 
-    # =========================================================
-    # MINIO API / PRESIGNED URLS
-    # =========================================================
+	# =========================================================
+	# MINIO API / PRESIGNED URLS
+	# =========================================================
 
-    handle_path /minio-api/* {
-        reverse_proxy 127.0.0.1:19000 {
-            # IMPORTANTE:
-            # O MinIO precisa receber o host utilizado na assinatura
-            # SigV4 original da configuração do AppFlowy.
-            header_up Host minio:9000
+	handle_path /minio-api/* {
+		reverse_proxy 127.0.0.1:19000 {
+			# IMPORTANTE:
+			# O MinIO precisa receber o host utilizado na assinatura
+			# SigV4 original da configuração do AppFlowy.
+			header_up Host minio:9000
 
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
-            header_up -Forwarded
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up -Forwarded
 
-            flush_interval -1
+			flush_interval -1
 
-            transport http {
-                dial_timeout 300s
-                read_timeout 600s
-                write_timeout 600s
-            }
-        }
-    }
+			transport http {
+				dial_timeout 300s
+				read_timeout 600s
+				write_timeout 600s
+			}
+		}
+	}
 
-    # =========================================================
-    # AI
-    # =========================================================
+	# =========================================================
+	# AI
+	# =========================================================
 
-    handle /ai/* {
-        reverse_proxy 127.0.0.1:18086 {
-            header_up X-Request-Id {http.request.uuid}
-            header_up Host {http.request.host}
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
-        }
-    }
+	handle /ai/* {
+		reverse_proxy 127.0.0.1:18086 {
+			header_up X-Request-Id {http.request.uuid}
+			header_up Host {http.request.host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
 
-    # =========================================================
-    # ADMIN FRONTEND
-    # =========================================================
+	# =========================================================
+	# ADMIN FRONTEND
+	# =========================================================
 
-    handle /console* {
-        reverse_proxy 127.0.0.1:13000 {
-            header_up X-Forwarded-Host {http.request.host}
-            header_up Host {http.request.host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto {scheme}
-            header_up X-Real-IP {remote_host}
-            header_up X-Scheme {scheme}
-        }
-    }
+	handle /console* {
+		reverse_proxy 127.0.0.1:13000 {
+			header_up X-Forwarded-Host {http.request.host}
+			header_up Host {http.request.host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+			header_up X-Scheme {scheme}
+		}
+	}
 
-    # =========================================================
-    # PUBLIC FORM FRONTEND
-    # =========================================================
+	# =========================================================
+	# PUBLIC FORM FRONTEND
+	# =========================================================
 
-    @form path_regexp form (?i)^/form(?:/|$)
-    handle @form {
-        @insecure protocol http
-        respond @insecure 403
+	@form path_regexp form (?i)^/form(?:/|$)
+	handle @form {
+		@insecure protocol http
+		respond @insecure 403
 
-        rewrite * /app
+		rewrite * /app
 
-        reverse_proxy 127.0.0.1:18087 {
-            header_up -Referer
-            header_up X-Scheme {scheme}
-            header_up Host {http.request.host}
+		reverse_proxy 127.0.0.1:18087 {
+			header_up -Referer
+			header_up X-Scheme {scheme}
+			header_up Host {http.request.host}
 
-            header_down -Referrer-Policy
-            header_down Referrer-Policy "no-referrer"
-        }
-    }
+			header_down -Referrer-Policy
+			header_down Referrer-Policy "no-referrer"
+		}
+	}
 
-    # =========================================================
-    # YOUTUBE AUDIO API
-    # =========================================================
+	# =========================================================
+	# YOUTUBE AUDIO API
+	# =========================================================
 
-    @youtube path /api/youtube-audio
-    handle @youtube {
-        reverse_proxy 127.0.0.1:18087 {
-            header_up X-Scheme {scheme}
-            header_up Host {http.request.host}
-        }
-    }
+	@youtube path /api/youtube-audio
+	handle @youtube {
+		reverse_proxy 127.0.0.1:18087 {
+			header_up X-Scheme {scheme}
+			header_up Host {http.request.host}
+		}
+	}
 
-    # =========================================================
-    # APPFLOWY WEB - DEFAULT
-    # =========================================================
+	# =========================================================
+	# APPFLOWY WEB - DEFAULT
+	# =========================================================
 
-    handle {
-        reverse_proxy 127.0.0.1:18087 {
-            header_up X-Scheme {scheme}
-            header_up Host {http.request.host}
-        }
-    }
+	handle {
+		reverse_proxy 127.0.0.1:18087 {
+			header_up X-Scheme {scheme}
+			header_up Host {http.request.host}
+		}
+	}
 }
