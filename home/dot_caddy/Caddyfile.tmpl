@@ -114,7 +114,7 @@ appflowy.fabiosouzadev.mywire.org {
     }
 
     # --- WebSocket (appflowy_cloud) ---
-    handle_path /ws {
+    handle /ws {
         reverse_proxy 127.0.0.1:18086 {
             header_up X-Real-IP {remote_host}
             header_up X-Forwarded-For {remote_host}
@@ -209,7 +209,7 @@ appflowy.fabiosouzadev.mywire.org {
             max_size 256KB
         }
 
-        reverse_proxy 127.0.0.1:18086:8000 {
+        reverse_proxy 127.0.0.1:18086 {
             header_up X-Request-Id {http.request.uuid}
             header_up Host {http.request.host}
             header_up X-Forwarded-For {remote_host}
@@ -236,7 +236,7 @@ appflowy.fabiosouzadev.mywire.org {
     # =========================================================
 
     handle /api/commercial/billing/* {
-        reverse_proxy 127.0.0.1:18086:8000 {
+        reverse_proxy 127.0.0.1:18086 {
             header_up X-Request-Id {http.request.uuid}
             header_up Host {http.request.host}
             header_up X-Forwarded-For {remote_host}
@@ -248,7 +248,7 @@ appflowy.fabiosouzadev.mywire.org {
     # =========================================================
 
     handle /api/user/verify/* {
-        reverse_proxy 127.0.0.1:18086:8000 {
+        reverse_proxy 127.0.0.1:18086 {
             header_up X-Request-Id {http.request.uuid}
             header_up Host {http.request.host}
             header_up X-Forwarded-For {remote_host}
@@ -265,7 +265,7 @@ appflowy.fabiosouzadev.mywire.org {
             max_size 256MB
         }
 
-        reverse_proxy 127.0.0.1:18086:8000 {
+        reverse_proxy 127.0.0.1:18086 {
             header_up X-Request-Id {http.request.uuid}
             header_up X-Forwarded-For {remote_host}
             flush_interval -1
@@ -278,7 +278,7 @@ appflowy.fabiosouzadev.mywire.org {
 
     @presentation_template path_regexp template ^/api/presentation/[a-zA-Z0-9_-]+/template$
     handle @presentation_template {
-        reverse_proxy 127.0.0.1:18086:8000 {
+        reverse_proxy 127.0.0.1:18086 {
             header_up X-Request-Id {http.request.uuid}
             header_up X-Forwarded-For {remote_host}
 
@@ -296,7 +296,7 @@ appflowy.fabiosouzadev.mywire.org {
     # =========================================================
 
     handle /api/presentation/* {
-        reverse_proxy 127.0.0.1:18086:8000 {
+        reverse_proxy 127.0.0.1:18086 {
             header_up X-Request-Id {http.request.uuid}
 
             transport http {
@@ -311,7 +311,7 @@ appflowy.fabiosouzadev.mywire.org {
     # =========================================================
 
     handle /api/chat* {
-        reverse_proxy 127.0.0.1:18086:8000 {
+        reverse_proxy 127.0.0.1:18086 {
             header_up X-Request-Id {http.request.uuid}
             header_up X-Forwarded-For {remote_host}
 
@@ -333,7 +333,7 @@ appflowy.fabiosouzadev.mywire.org {
             max_size 2GB
         }
 
-        reverse_proxy 127.0.0.1:18086:8000 {
+        reverse_proxy 127.0.0.1:18086 {
             header_up X-Request-Id {http.request.uuid}
             header_up Host {http.request.host}
             header_up X-Forwarded-For {remote_host}
@@ -352,7 +352,7 @@ appflowy.fabiosouzadev.mywire.org {
     # =========================================================
 
     handle /api/* {
-        reverse_proxy 127.0.0.1:18086:8000 {
+        reverse_proxy 127.0.0.1:18086 {
             header_up X-Request-Id {http.request.uuid}
             header_up Host {http.request.host}
             header_up X-Forwarded-For {remote_host}
