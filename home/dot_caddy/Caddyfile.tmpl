@@ -101,6 +101,122 @@ minio.fabiosouzadev.mywire.org {
 }
 
 appflowy.fabiosouzadev.mywire.org {
+
     import common
-	reverse_proxy 127.0.0.1:18086
+
+    # --- GoTrue (Auth) ---
+    handle_path /gotrue/* {
+        uri strip_prefix /gotrue
+        reverse_proxy gotrue:9999 {
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # --- WebSocket (appflowy_cloud) ---
+    handle_path /ws {
+        reverse_proxy appflowy_cloud:8000 {
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # --- API geral ---
+    handle_path /api/* {
+        reverse_proxy appflowy_cloud:8000 {
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # --- Workspace publish (uploads grandes, sem buffering) ---
+    handle_path /api/workspace/*/publish {
+        reverse_proxy appflowy_cloud:8000 {
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # --- AI chat / streaming (SSE, sem buffer, timeouts longos) ---
+    handle_path /api/chat {
+        reverse_proxy appflowy_cloud:8000 {
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+            header_up Connection ""
+        }
+    }
+
+    # --- Import (uploads de arquivo grandes, até 2G) ---
+    handle_path /api/import {
+        reverse_proxy appflowy_cloud:8000 {
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # --- MinIO Console UI ---
+    handle_path /minio/* {
+        uri strip_prefix /minio
+        reverse_proxy minio:9001 {
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # --- MinIO API / presigned URLs ---
+    handle_path /minio-api/* {
+        uri strip_prefix /minio-api
+        reverse_proxy minio:9000 {
+            header_up Host minio:9000
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # --- IA ---
+    handle_path /ai/* {
+        reverse_proxy appflowy_cloud:8000 {
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # --- Admin frontend (/console) ---
+    handle_path /console {
+        reverse_proxy admin_frontend:3000 {
+            header_up X-Forwarded-Host {http.request.host}
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Scheme {scheme}
+        }
+    }
+
+    # --- AppFlowy Web (frontend SPA, catch-all) ---
+    handle {
+        reverse_proxy appflowy_cloud:8000 {
+            header_up Host {http.request.host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
 }

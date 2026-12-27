@@ -1,179 +1,439 @@
 services:
   appflowy_cloud:
-    image: appflowyinc/appflowy_cloud:0.23.3
+    image: appflowyinc/appflowy_cloud:0.23.6@sha256:f30190933364ad3972fe6f36ca31d5abdb2c34b1943febafe450e30318dbee5c
     container_name: appflowy_cloud
-    restart: unless-stopped
+    restart: on-failure
+    
     depends_on:
       appflowy_gotrue:
         condition: service_healthy
+
     env_file:
       - .env
-      
+
     environment:
-      APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
-      APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
-      APPFLOWY_PORT: "8000"
-
-      #Postgres
-      APPFLOWY_DATABASE_URL: ${DATABASE_URL}
-      
-      #Redis
-      REDIS_URL: ${REDIS_URL}
-      APPFLOWY_REDIS_URI: ${REDIS_URL}
-      
-      #Minio
-      APPFLOWY_S3_USE_MINIO: "true"
-      APPFLOWY_S3_CREATE_BUCKET: "true"
-      S3_ENDPOINT: ${S3_ENDPOINT}
-      S3_BUCKET: ${S3_BUCKET}
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
-      S3_SECRET_KEY: ${S3_SECRET_KEY}
-      APPFLOWY_S3_MINIO_URL: ${S3_ENDPOINT}
-      APPFLOWY_S3_BUCKET: ${S3_BUCKET}
-      APPFLOWY_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
-      APPFLOWY_S3_SECRET_KEY: ${S3_SECRET_KEY}
-      APPFLOWY_S3_PRESIGNED_URL_ENDPOINT: ${APPFLOWY_S3_PRESIGNED_URL_ENDPOINT}
-      
-      # GoTrue
-      APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
-      APPFLOWY_GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
-      APPFLOWY_OUTBOUND_OFF: "true"
-
+      - APPFLOWY_OUTBOUND_OFF=${APPFLOWY_OUTBOUND_OFF:-false}
+      - RUST_LOG=${RUST_LOG:-info}
+      - APPFLOWY_ENVIRONMENT=production
+      - APPFLOWY_DATABASE_URL=${APPFLOWY_DATABASE_URL}
+      - APPFLOWY_GOTRUE_JWT_SECRET=${GOTRUE_JWT_SECRET}
+      - APPFLOWY_GOTRUE_BASE_URL=${APPFLOWY_GOTRUE_BASE_URL}
+      - APPFLOWY_S3_USE_MINIO=${APPFLOWY_S3_USE_MINIO}
+      - APPFLOWY_S3_MINIO_URL=${APPFLOWY_S3_MINIO_URL}
+      - APPFLOWY_S3_ACCESS_KEY=${APPFLOWY_S3_ACCESS_KEY}
+      - APPFLOWY_S3_SECRET_KEY=${APPFLOWY_S3_SECRET_KEY}
+      - APPFLOWY_S3_REGION=${APPFLOWY_S3_REGION}
+      - APPFLOWY_S3_PRESIGNED_URL_ENDPOINT=${APPFLOWY_S3_PRESIGNED_URL_ENDPOINT}
+      - APPFLOWY_MAILER_SMTP_HOST=${APPFLOWY_MAILER_SMTP_HOST}
+      - APPFLOWY_MAILER_SMTP_PORT=${APPFLOWY_MAILER_SMTP_PORT}
+      - APPFLOWY_MAILER_SMTP_USERNAME=${APPFLOWY_MAILER_SMTP_USERNAME}
+      - APPFLOWY_MAILER_SMTP_EMAIL=${APPFLOWY_MAILER_SMTP_EMAIL}
+      - APPFLOWY_MAILER_SMTP_PASSWORD=${APPFLOWY_MAILER_SMTP_PASSWORD}
+      - APPFLOWY_MAILER_SMTP_TLS_KIND=${APPFLOWY_MAILER_SMTP_TLS_KIND}
+      - APPFLOWY_ACCESS_CONTROL=${APPFLOWY_ACCESS_CONTROL}
+      - APPFLOWY_DATABASE_MAX_CONNECTIONS=${APPFLOWY_DATABASE_MAX_CONNECTIONS}
+      - AI_SERVER_HOST=${AI_SERVER_HOST}
+      - AI_SERVER_PORT=${AI_SERVER_PORT}
+      - APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS=${APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS:-4}
+      - AI_OPENAI_API_KEY=${AI_OPENAI_API_KEY}
+      - APPFLOWY_WEB_URL=${APPFLOWY_WEB_URL:-${APPFLOWY_BASE_URL}}
+      - APPFLOWY_BASE_URL=${APPFLOWY_BASE_URL}
+      # Advertised as server-info `mcp_url` whether MCP is on or off, so AppFlowy Web and Desktop
+      # find MCP and members can disconnect. Cloud knows MCP only from this value and never falls
+      # back to APPFLOWY_BASE_URL: blank, it advertises no MCP, and Web and Desktop hide MCP.
+      - APPFLOWY_MCP_BASE_URL=${APPFLOWY_MCP_BASE_URL-${APPFLOWY_BASE_URL}}
+      # The same MCP policy defaults as appflowy_mcp's: Cloud resolves the policy too, for
+      # server-info and the Admin console's MCP page (see deploy.env).
+      - APPFLOWY_MCP_ALLOWED_EMAIL_DOMAINS=${APPFLOWY_MCP_ALLOWED_EMAIL_DOMAINS:-}
+      - APPFLOWY_MCP_ALLOWED_EMAILS=${APPFLOWY_MCP_ALLOWED_EMAILS:-}
+      - APPFLOWY_MCP_OAUTH_IP_RATE_LIMIT_PER_MINUTE=${APPFLOWY_MCP_OAUTH_IP_RATE_LIMIT_PER_MINUTE:-}
+      # Audit fallback until Admin -> Audit Log saves the switch. appflowy_mcp resolves it too
+      # and receives the same value (see deploy.env).
+      - APPFLOWY_AUDIT_ENABLE=${APPFLOWY_AUDIT_ENABLE:-}
+      # Accept the tokens GoTrue exchanges for a dashboard on the database row API. Cloud
+      # starts with both empty (off) or both set, never with one (docs/DELEGATED_ACCESS.md).
+      - APPFLOWY_TOKEN_EXCHANGE_ISSUER=${APPFLOWY_TOKEN_EXCHANGE_ISSUER:-}
+      - APPFLOWY_TOKEN_EXCHANGE_AUDIENCE=${APPFLOWY_TOKEN_EXCHANGE_AUDIENCE:-}
+      - ASSEMBLYAI_API_KEY=${ASSEMBLYAI_API_KEY}
+      - ASSEMBLYAI_API_BASE=${ASSEMBLYAI_API_BASE}
+      - ASSEMBLYAI_STREAMING_API_BASE=${ASSEMBLYAI_STREAMING_API_BASE}
+      # Fixed bootstrap compatibility for older Cloud images; current Cloud uses URL and health.
+      - APPFLOWY_SEARCH_ENABLED=true
+      # Preserve an explicitly empty URL when Search is deliberately unconfigured.
+      - APPFLOWY_SEARCH_SERVICE_URL=${APPFLOWY_SEARCH_SERVICE_URL-http://appflowy_search:4002}
+      - APPFLOWY_SEARCH_REQUEST_TIMEOUT_SECS=${APPFLOWY_SEARCH_REQUEST_TIMEOUT_SECS:-10}
+      # Before Admin saves a setting, Cloud, AI, Worker and Search read the same fallback.
+      - AI_ENABLED=${AI_ENABLED:-true}
+      # This sets the initial Cloud whitelist policy. Both email rules require
+      # GoTrue's before-user-created hook for registration, which defaults to off.
+      # Configure the hook and lists before reopening signup. See docs/USER_ACCESS.md.
+      - SIGNUP_WHITELIST_ENABLED=${SIGNUP_WHITELIST_ENABLED:-false}
+      - GUEST_INVITES_REQUIRE_ADMIN_APPROVAL=${GUEST_INVITES_REQUIRE_ADMIN_APPROVAL:-false}
+      # No collector dependency or startup probe when server logs are disabled.
+      - APPFLOWY_SERVER_LOGS_URL=${APPFLOWY_SERVER_LOGS_PROFILE:+http://appflowy_log_collector:8088}
+      - APPFLOWY_SERVER_LOGS_TOKEN=${APPFLOWY_SERVER_LOGS_PROFILE:+${APPFLOWY_SERVER_LOGS_TOKEN:-}}
+      - APPFLOWY_S3_BUCKET=${APPFLOWY_S3_BUCKET}
+      - APPFLOWY_REDIS_URI=${APPFLOWY_REDIS_URI}
+  
     ports:
       - 127.0.0.1:18086:8000
 
     healthcheck:
-      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8000/api/health"]
+      test: "curl --fail http://127.0.0.1:8000/api/health || exit 1"
       interval: 5s
       timeout: 5s
       retries: 12
+
     networks:
       - appflowy-network
       - postgres-network
       - redis-network
       - minio-network
       - edge-network
-
+    
+  
   appflowy_gotrue:
-    image: appflowyinc/gotrue:0.23.2
+    image: appflowyinc/gotrue:${GOTRUE_VERSION:-0.23.6@sha256:3d3cce39ffeed7a2277a94683f1462dca91822b3be0a5448d18d532faa44cbcc}
     container_name: appflowy_gotrue
-    restart: unless-stopped
+    restart: on-failure
+    
     env_file:
       - .env
+    
     environment:
-      GOTRUE_DB_DRIVER: postgres
-      DATABASE_URL: "${DATABASE_URL}?search_path=auth"
-      GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET}
-      GOTRUE_JWT_EXP: 604800
-      GOTRUE_JWT_ADMIN_GROUP_NAME: supabase_admin
-      GOTRUE_ADMIN_EMAIL: ${GOTRUE_ADMIN_EMAIL}
-      GOTRUE_ADMIN_PASSWORD: ${GOTRUE_ADMIN_PASSWORD}
-      GOTRUE_DISABLE_SIGNUP: "true"
-      GOTRUE_SITE_URL: "appflowy-flutter://"
-      GOTRUE_URI_ALLOW_LIST: "**"
-      API_EXTERNAL_URL: ${APPFLOWY_BASE_URL}/gotrue
-      PORT: "9999"
-
+      # There are a lot of options to configure GoTrue. You can reference the example config:
+      # https://github.com/supabase/auth/blob/master/example.env
+      # The initial GoTrue Admin user to create, if not already exists.
+      - GOTRUE_ADMIN_EMAIL=${GOTRUE_ADMIN_EMAIL}
+      # The initial GoTrue Admin user password to create, if not already exists.
+      # If the user already exists, the update will be skipped.
+      - GOTRUE_ADMIN_PASSWORD=${GOTRUE_ADMIN_PASSWORD}
+      # Record the same ID that Nginx returns to the caller on a rejected grant.
+      - GOTRUE_API_REQUEST_ID_HEADER=X-Request-Id
+      # GoTrue merges these with its standard CORS request headers.
+      - GOTRUE_CORS_ALLOWED_HEADERS=X-Request-Id${GOTRUE_CORS_ALLOWED_HEADERS:+,}${GOTRUE_CORS_ALLOWED_HEADERS:-}
+      - GOTRUE_DISABLE_SIGNUP=${GOTRUE_DISABLE_SIGNUP:-false}
+      # The hook reads both registration policies from Cloud's database.
+      - GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED=${GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED:-false}
+      - GOTRUE_HOOK_BEFORE_USER_CREATED_URI=${GOTRUE_HOOK_BEFORE_USER_CREATED_URI:-pg-functions:///public/check_signup_whitelist}
+      - GOTRUE_SITE_URL=appflowy-flutter://                           # redirected to AppFlowy application
+      - GOTRUE_URI_ALLOW_LIST=** # adjust restrict if necessary
+      - GOTRUE_JWT_SECRET=${GOTRUE_JWT_SECRET}                        # authentication secret
+      - GOTRUE_JWT_AUD=${GOTRUE_JWT_AUD:-}
+      - GOTRUE_JWT_EXP=${GOTRUE_JWT_EXP}
+      # Without this environment variable, the createuser command will create an admin
+      # with the `admin` role as opposed to `supabase_admin`
+      - GOTRUE_JWT_ADMIN_GROUP_NAME=supabase_admin
+      - GOTRUE_DB_DRIVER=postgres
+      - API_EXTERNAL_URL=${API_EXTERNAL_URL}
+      - DATABASE_URL=${GOTRUE_DATABASE_URL}
+      - PORT=9999
+      - GOTRUE_SMTP_HOST=${GOTRUE_SMTP_HOST}                          # e.g. smtp.gmail.com
+      - GOTRUE_SMTP_PORT=${GOTRUE_SMTP_PORT}                          # e.g. 465
+      - GOTRUE_SMTP_USER=${GOTRUE_SMTP_USER}                          # email sender, e.g. noreply@appflowy.io
+      - GOTRUE_SMTP_PASS=${GOTRUE_SMTP_PASS}                          # email password
+      - GOTRUE_MAILER_URLPATHS_CONFIRMATION=/gotrue/verify
+      - GOTRUE_MAILER_URLPATHS_INVITE=/gotrue/verify
+      - GOTRUE_MAILER_URLPATHS_RECOVERY=/gotrue/verify
+      - GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE=/gotrue/verify
+      - GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=${GOTRUE_MAILER_TEMPLATES_MAGIC_LINK}
+      - GOTRUE_SMTP_ADMIN_EMAIL=${GOTRUE_SMTP_ADMIN_EMAIL}                # email with admin privileges e.g. internal@appflowy.io
+      - GOTRUE_SMTP_MAX_FREQUENCY=${GOTRUE_SMTP_MAX_FREQUENCY:-1ns}       # set to 1ns for running tests
+      - GOTRUE_RATE_LIMIT_EMAIL_SENT=${GOTRUE_RATE_LIMIT_EMAIL_SENT:-100} # number of email sendable per minute
+      - GOTRUE_MAILER_AUTOCONFIRM=${GOTRUE_MAILER_AUTOCONFIRM:-false}     # change this to true to skip email confirmation
+      # Google OAuth config
+      - GOTRUE_EXTERNAL_GOOGLE_ENABLED=${GOTRUE_EXTERNAL_GOOGLE_ENABLED}
+      - GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID=${GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID}
+      - GOTRUE_EXTERNAL_GOOGLE_SECRET=${GOTRUE_EXTERNAL_GOOGLE_SECRET}
+      - GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI=${GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI}
+      # GITHUB OAuth config
+      - GOTRUE_EXTERNAL_GITHUB_ENABLED=${GOTRUE_EXTERNAL_GITHUB_ENABLED}
+      - GOTRUE_EXTERNAL_GITHUB_CLIENT_ID=${GOTRUE_EXTERNAL_GITHUB_CLIENT_ID}
+      - GOTRUE_EXTERNAL_GITHUB_SECRET=${GOTRUE_EXTERNAL_GITHUB_SECRET}
+      - GOTRUE_EXTERNAL_GITHUB_REDIRECT_URI=${GOTRUE_EXTERNAL_GITHUB_REDIRECT_URI}
+      # Discord OAuth config
+      - GOTRUE_EXTERNAL_DISCORD_ENABLED=${GOTRUE_EXTERNAL_DISCORD_ENABLED}
+      - GOTRUE_EXTERNAL_DISCORD_CLIENT_ID=${GOTRUE_EXTERNAL_DISCORD_CLIENT_ID}
+      - GOTRUE_EXTERNAL_DISCORD_SECRET=${GOTRUE_EXTERNAL_DISCORD_SECRET}
+      - GOTRUE_EXTERNAL_DISCORD_REDIRECT_URI=${GOTRUE_EXTERNAL_DISCORD_REDIRECT_URI}
+      # SAML 2.0 OAuth config
+      - GOTRUE_SAML_ENABLED=${GOTRUE_SAML_ENABLED}
+      - GOTRUE_SAML_PRIVATE_KEY=${GOTRUE_SAML_PRIVATE_KEY}
+      # Delegated row access for a dashboard backend (docs/DELEGATED_ACCESS.md). There is no
+      # switch: it is off while the first four settings are empty, and giving any of them a
+      # value turns it on. GoTrue then requires the tenant, provider and signing keys. The two
+      # limits repeat GoTrue's defaults because it rejects a limit that is present but empty.
+      - GOTRUE_TOKEN_EXCHANGE_TENANT_ID=${GOTRUE_TOKEN_EXCHANGE_TENANT_ID:-}
+      - GOTRUE_TOKEN_EXCHANGE_PROVIDER=${GOTRUE_TOKEN_EXCHANGE_PROVIDER:-}
+      - GOTRUE_TOKEN_EXCHANGE_CLIENTS=${GOTRUE_TOKEN_EXCHANGE_CLIENTS:-}
+      - GOTRUE_TOKEN_EXCHANGE_SIGNING_KEYS=${GOTRUE_TOKEN_EXCHANGE_SIGNING_KEYS:-}
+      - GOTRUE_TOKEN_EXCHANGE_RATE_LIMIT=${GOTRUE_TOKEN_EXCHANGE_RATE_LIMIT:-150}
+      - GOTRUE_TOKEN_EXCHANGE_MAX_CONCURRENT=${GOTRUE_TOKEN_EXCHANGE_MAX_CONCURRENT:-8}
+    
+    healthcheck:
+      test: "curl --fail http://127.0.0.1:9999/health || exit 1"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    
     ports:
       - "127.0.0.1:18088:9999"
     
+    networks:
+      - appflowy-network
+      - postgres-network
+      - redis-network
+      - minio-network
+
+  admin_frontend:
+    image: appflowyinc/admin_frontend:0.23.5@sha256:87a2447e5de119b3d0cadecc5ddf1be8d1311d446f3f390db3518ad2fd0f6b2b
+    container_name: admin_frontend
+    restart: on-failure
+    env_file:
+      - .env
+    environment:
+      - APPFLOWY_GOTRUE_BASE_URL=${APPFLOWY_GOTRUE_BASE_URL:-http://gotrue:9999}
+      - APPFLOWY_BASE_URL=${APPFLOWY_BASE_URL:-http://localhost}
+      - ADMIN_FRONTEND_APPFLOWY_CLOUD_URL=${ADMIN_FRONTEND_APPFLOWY_CLOUD_URL:-http://appflowy_cloud:8000}
+
+    depends_on:
+      appflowy_gotrue:
+        condition: service_healthy
+      appflowy_cloud:
+        condition: service_healthy
+
+    networks:
+      - appflowy-network
+      - postgres-network
+
+  appflowy_ai:
+    image: appflowyinc/appflowy_ai:0.23.6@sha256:aad1cf6a1ee4124d6b901fc38842ed6598f9c1b1b19fdd2cbd4297e6eccdfeec
+    container_name: appflowy_ai
+    restart: on-failure
+    depends_on:
+      appflowy_cloud:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - APPFLOWY_OUTBOUND_OFF=${APPFLOWY_OUTBOUND_OFF:-false}
+      - AI_SERVER_PORT=${AI_SERVER_PORT}
+      - AI_ENABLED=${AI_ENABLED:-true}
+      - APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS=${APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS:-4}
+      - OPENAI_API_KEY=${AI_OPENAI_API_KEY}
+      - DEFAULT_AI_MODEL=gpt-4.1-mini # Make sure the model is available in your OpenAI account
+      - DEFAULT_AI_COMPLETION_MODEL=gpt-4.1-mini # Make sure the model is available in your OpenAI account
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - AZURE_OPENAI_API_VERSION=${AZURE_OPENAI_API_VERSION:-}
+      - APPFLOWY_S3_ACCESS_KEY=${APPFLOWY_S3_ACCESS_KEY}
+      - APPFLOWY_S3_SECRET_KEY=${APPFLOWY_S3_SECRET_KEY}
+      - APPFLOWY_S3_REGION=${APPFLOWY_S3_REGION}
+      - AI_DATABASE_URL=${APPFLOWY_DATABASE_URL}
+      - AI_USE_MINIO=${APPFLOWY_S3_USE_MINIO}
+      - AI_MINIO_URL=${APPFLOWY_S3_MINIO_URL}
+      - AI_APPFLOWY_HOST=${APPFLOWY_BASE_URL}
+      - APPFLOWY_WEB_URL=${APPFLOWY_WEB_URL:-${APPFLOWY_BASE_URL}}
+      # Chat and writing send the user's session only to this trusted Search service.
+      - APPFLOWY_SEARCH_SERVICE_URL=${APPFLOWY_SEARCH_SERVICE_URL-http://appflowy_search:4002}
+      # Use the default service network for both the exchange and tool calls.
+      - APPFLOWY_AI_MCP_URL=http://appflowy_mcp:8002/mcp
+      - APPFLOWY_AI_MCP_CLIENT_SECRET=${APPFLOWY_AI_MCP_CLIENT_SECRET:-}
+      - APPFLOWY_GOTRUE_JWT_SECRET=${GOTRUE_JWT_SECRET}
     healthcheck:
-      test: ["CMD", "curl", "--fail", "http://127.0.0.1:9999/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:5001/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    
+    networks:
+      - appflowy-network
+      - postgres-network
+      - redis-network
+      - minio-network
+
+  appflowy_worker:
+    image: appflowyinc/appflowy_worker:0.23.6@sha256:8ee0ad05d3ed39e2a0c9a539066de52c4eccc7e8cc8640bc2dbeca81467b1549
+    container_name: appflowy_worker
+    restart: on-failure
+    depends_on:
+      appflowy_cloud:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - APPFLOWY_OUTBOUND_OFF=${APPFLOWY_OUTBOUND_OFF:-false}
+      - RUST_LOG=${RUST_LOG:-info}
+      - APPFLOWY_ENVIRONMENT=production
+      - APPFLOWY_WORKER_ENVIRONMENT=production
+      - AI_ENABLED=${AI_ENABLED:-true}
+      - APPFLOWY_WORKER_DATABASE_URL=${APPFLOWY_WORKER_DATABASE_URL}
+      - APPFLOWY_WORKER_DATABASE_NAME=${APPFLOWY_WORKER_DATABASE_NAME}
+      - APPFLOWY_WORKER_IMPORT_TICK_INTERVAL=30
+      - APPFLOWY_S3_USE_MINIO=${APPFLOWY_S3_USE_MINIO}
+      - APPFLOWY_S3_MINIO_URL=${APPFLOWY_S3_MINIO_URL}
+      - APPFLOWY_S3_ACCESS_KEY=${APPFLOWY_S3_ACCESS_KEY}
+      - APPFLOWY_S3_SECRET_KEY=${APPFLOWY_S3_SECRET_KEY}
+      - APPFLOWY_S3_REGION=${APPFLOWY_S3_REGION}
+      - APPFLOWY_MAILER_SMTP_HOST=${APPFLOWY_MAILER_SMTP_HOST}
+      - APPFLOWY_MAILER_SMTP_PORT=${APPFLOWY_MAILER_SMTP_PORT}
+      - APPFLOWY_MAILER_SMTP_USERNAME=${APPFLOWY_MAILER_SMTP_USERNAME}
+      - APPFLOWY_MAILER_SMTP_EMAIL=${APPFLOWY_MAILER_SMTP_EMAIL}
+      - APPFLOWY_MAILER_SMTP_PASSWORD=${APPFLOWY_MAILER_SMTP_PASSWORD}
+      - APPFLOWY_MAILER_SMTP_TLS_KIND=${APPFLOWY_MAILER_SMTP_TLS_KIND}
+
+    networks:
+      - appflowy-network
+      - postgres-network
+      - redis-network
+      - minio-network
+    
+  appflowy_search:
+    image: appflowyinc/appflowy_search:0.23.6@sha256:90a0a63e0cd4b48381957e0849c4634895f054634f36d4b6cf02804c2b845824
+    container_name: appflowy_search
+    restart: on-failure
+    env_file:
+      - .env
+
+    environment:
+      - APPFLOWY_OUTBOUND_OFF=${APPFLOWY_OUTBOUND_OFF:-false}
+      - RUST_LOG=${RUST_LOG:-info}
+      - APPFLOWY_SEARCH_HOST=${APPFLOWY_SEARCH_HOST:-[::]}
+      - APPFLOWY_SEARCH_PORT=${APPFLOWY_SEARCH_PORT:-4002}
+      - APPFLOWY_SEARCH_DATABASE_URL=${APPFLOWY_DATABASE_URL}
+      - AI_ENABLED=${AI_ENABLED:-true}
+      - APPFLOWY_WEB_URL=${APPFLOWY_WEB_URL:-${APPFLOWY_BASE_URL}}
+      - AI_OPENAI_API_KEY=${AI_OPENAI_API_KEY}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - AZURE_OPENAI_API_VERSION=${AZURE_OPENAI_API_VERSION:-}
+      # S3 / MinIO — Search reads the collab blobs that appflowy_cloud offloads to the
+      # bucket, for example when it rebuilds the keyword index.
+      - APPFLOWY_S3_USE_MINIO=${APPFLOWY_S3_USE_MINIO}
+      - APPFLOWY_S3_MINIO_URL=${APPFLOWY_S3_MINIO_URL}
+      - APPFLOWY_S3_ACCESS_KEY=${APPFLOWY_S3_ACCESS_KEY}
+      - APPFLOWY_S3_SECRET_KEY=${APPFLOWY_S3_SECRET_KEY}
+      - APPFLOWY_S3_REGION=${APPFLOWY_S3_REGION}
+      - APPFLOWY_BACKGROUND_INDEXER_ENABLED=true
+      - APPFLOWY_KEYWORD_SEARCH_ENABLED=${APPFLOWY_KEYWORD_SEARCH_ENABLED:-true}
+      - APPFLOWY_KEYWORD_WORKER_ENABLED=true
+      - APPFLOWY_KEYWORD_INDEX_MAP_SIZE_BYTES=${APPFLOWY_KEYWORD_INDEX_MAP_SIZE_BYTES:-2147483648}
+      - APPFLOWY_GOTRUE_JWT_SECRET=${GOTRUE_JWT_SECRET}
+    volumes:
+      - keyword-index-data:/var/lib/appflowy/keyword_index
+    healthcheck:
+      # The runtime image does not ship curl or wget. Bash's /dev/tcp support
+      # keeps this an HTTP-level check without adding an image dependency.
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/$${APPFLOWY_SEARCH_PORT:-4002}
+          printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -r _ status _ <&3
+          [ "$$status" = 200 ]
       interval: 5s
       timeout: 5s
       retries: 12
       start_period: 40s
     networks:
       - appflowy-network
-      - postgres-network
-      - edge-network
-
-  appflowy_worker:
-    image: appflowyinc/appflowy_worker:0.23.3
-    container_name: appflowy_worker
-    restart: unless-stopped
-    env_file:
-      - .env
-     
-    depends_on:
-      appflowy_cloud:
-        condition: service_healthy
-    environment:
-      APPFLOWY_INDEXER_ENABLED: "true"
-
-      #Postgres
-      APPFLOWY_WORKER_DATABASE_URL: ${DATABASE_URL}
-      APPFLOWY_WORKER_DATABASE_NAME: ${POSTGRES_DB}
-      APPFLOWY_INDEXER_DATABASE_URL: ${POSTGRES_DB}
-      
-      #Redis
-      REDIS_URL: ${REDIS_URL}
-      APPFLOWY_WORKER_REDIS_URL: ${REDIS_URL}
-      APPFLOWY_INDEXER_REDIS_URL: ${REDIS_URL}
-      
-      #Minio
-      APPFLOWY_S3_USE_MINIO: "true"
-      APPFLOWY_S3_MINIO_URL: ${S3_ENDPOINT}
-      APPFLOWY_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
-      APPFLOWY_S3_SECRET_KEY: ${S3_SECRET_KEY}
-      APPFLOWY_S3_BUCKET: ${S3_BUCKET}
-      APPFLOWY_S3_REGION: ${S3_REGION}
-
-    networks:
-      - appflowy-network
-      - postgres-network
       - redis-network
-      - minio-network
-      - edge-network
-
-  appflowy_admin:
-    image: appflowyinc/admin_frontend:0.23.3
-    container_name: appflowy_admin
-    restart: unless-stopped
-    depends_on:
-      appflowy_cloud:
-        condition: service_healthy
-      appflowy_gotrue:
-        condition: service_healthy
-    environment:
-      APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
-      APPFLOWY_GOTRUE_BASE_URL: ${APPFLOWY_GOTRUE_BASE_URL}
-      APPFLOWY_WORKER_DATABASE_URL: ${DATABASE_URL}
-      APPFLOWY_WORKER_DATABASE_NAME: ${POSTGRES_DB}
-
-    networks:
-      - appflowy-network
       - postgres-network
+      - minio-network
 
   appflowy_mcp:
-    image: appflowyinc/appflowy_mcp:0.23.3
+    image: appflowyinc/appflowy_mcp:${APPFLOWY_MCP_VERSION:-0.23.6@sha256:5cb86c5d73606c27c1667ac291b2b4431e759f4027ba4d85f652fa6018676e4e}
     container_name: appflowy_mcp
-    restart: unless-stopped
-    
-    depends_on:
-      appflowy_cloud:
-        condition: service_healthy
-
+    restart: on-failure
+    # Restore writes only the selected bucket and Redis database here.
     env_file:
       - .env
-    environment:
-      MCP_PATH: /mcp
-      APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
-      
-      #Postgres
-      APPFLOWY_DATABASE_URL: ${DATABASE_URL}
-      
-      # Redis
-      APPFLOWY_REDIS_URI: ${REDIS_URL}
-
-      # Minio
-      APPFLOWY_S3_MINIO_URL: ${S3_ENDPOINT}
-      APPFLOWY_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
-      APPFLOWY_S3_SECRET_KEY: ${S3_SECRET_KEY}
-      APPFLOWY_S3_BUCKET: ${S3_BUCKET}
-      APPFLOWY_S3_REGION: ${S3_REGION}
-      APPFLOWY_S3_PRESIGNED_URL_ENDPOINT: ${APPFLOWY_S3_PRESIGNED_URL_ENDPOINT}
     
+    # Longer than MCP's shutdown drain: requests in flight (the 60-second request timeout plus
+    # 5 s), then 5 s each for its policy watchers and audit queue. Open GET /mcp streams end at
+    # once; Docker's 10-second default would kill a running tool call and queued audit events.
+    # The timeouts are named in the server's services/appflowy-mcp/src/server.rs
+    # (AUDIT_SHUTDOWN_TIMEOUT); ci/test_mcp_configuration.py keeps this value above the drain.
+    stop_grace_period: 90s
+    
+    environment:
+      - APPFLOWY_OUTBOUND_OFF=${APPFLOWY_OUTBOUND_OFF:-false}
+      - RUST_LOG=${RUST_LOG:-info}
+      - APPFLOWY_APPLICATION_HOST=[::]
+      - APPFLOWY_APPLICATION_PORT=8002
+      - APPFLOWY_AI_MCP_CLIENT_SECRET=${APPFLOWY_AI_MCP_CLIENT_SECRET:-}
+      - APPFLOWY_PRESENTATION_API_URL=http://appflowy_cloud:8000
+      - APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS=${APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS:-4}
+      # Public origin without /mcp, and the OAuth issuer. When blank, MCP falls back to
+      # APPFLOWY_BASE_URL, the same-domain default, for its own origin; Cloud does not, and then
+      # advertises no MCP to Web and Desktop.
+      - APPFLOWY_MCP_BASE_URL=${APPFLOWY_MCP_BASE_URL-${APPFLOWY_BASE_URL}}
+      - APPFLOWY_BASE_URL=${APPFLOWY_BASE_URL}
+      # AppFlowy Web serves the browser consent page at /oauth/mcp/authorize.
+      - APPFLOWY_WEB_URL=${APPFLOWY_WEB_URL:-${APPFLOWY_BASE_URL}}
+      - MCP_ALLOWED_CLIENT_IDS=${MCP_ALLOWED_CLIENT_IDS:-}
+      - MCP_ALLOWED_REDIRECT_HOSTS=${MCP_ALLOWED_REDIRECT_HOSTS:-}
+      # MCP is on by default and needs a One, Team or Enterprise license; only the Admin
+      # console's MCP page turns it off (see deploy.env).
+      # Fallbacks for the MCP email allowlist and OAuth per-IP limit; settings saved on that page
+      # take precedence. Unset, the server's own defaults apply. Keep appflowy_cloud's
+      # APPFLOWY_MCP_* values equal to these.
+      - APPFLOWY_MCP_ALLOWED_EMAIL_DOMAINS=${APPFLOWY_MCP_ALLOWED_EMAIL_DOMAINS:-}
+      - APPFLOWY_MCP_ALLOWED_EMAILS=${APPFLOWY_MCP_ALLOWED_EMAILS:-}
+      - APPFLOWY_MCP_OAUTH_IP_RATE_LIMIT_PER_MINUTE=${APPFLOWY_MCP_OAUTH_IP_RATE_LIMIT_PER_MINUTE:-}
+      # Only Nginx reaches the mcp-ingress alias on the dedicated proxy network.
+      # An explicitly empty override makes MCP use the socket peer for audit and OAuth limits.
+      - APPFLOWY_MCP_TRUSTED_PROXY_CIDRS=${APPFLOWY_MCP_TRUSTED_PROXY_CIDRS-${APPFLOWY_MCP_PROXY_SUBNET:-172.31.255.0/28}}
+      # A CDN or load balancer in front of a proxy that appends to X-Forwarded-For (deploy.env).
+      # Never applies behind the bundled Nginx, which replaces the header.
+      - APPFLOWY_MCP_OUTER_PROXY_CIDRS=${APPFLOWY_MCP_OUTER_PROXY_CIDRS:-}
+      # Plugin-directory listing settings (deploy.env); blank publishes nothing.
+      - APPFLOWY_MCP_OPENAI_APPS_CHALLENGE=${APPFLOWY_MCP_OPENAI_APPS_CHALLENGE:-}
+      - APPFLOWY_MCP_PRIVACY_POLICY_URL=${APPFLOWY_MCP_PRIVACY_POLICY_URL:-}
+      - APPFLOWY_MCP_TERMS_OF_SERVICE_URL=${APPFLOWY_MCP_TERMS_OF_SERVICE_URL:-}
+      # Allow credentialed browser calls from the public Web origin by default.
+      - APPFLOWY_CORS_ALLOWED_ORIGINS=${APPFLOWY_CORS_ALLOWED_ORIGINS:-${APPFLOWY_WEB_URL:-${APPFLOWY_BASE_URL}}}
+      # appflowy_cloud's audit fallback; both must agree (see deploy.env).
+      - APPFLOWY_AUDIT_ENABLE=${APPFLOWY_AUDIT_ENABLE:-}
+      - APPFLOWY_GOTRUE_JWT_SECRET=${GOTRUE_JWT_SECRET}
+      - APPFLOWY_GOTRUE_BASE_URL=${APPFLOWY_GOTRUE_BASE_URL}
+      # Two literal quotes make MCP verify GoTrue's empty audience.
+      - APPFLOWY_GOTRUE_EXPECTED_AUDIENCES=${GOTRUE_JWT_AUD:-""}
+      - APPFLOWY_DATABASE_URL=${APPFLOWY_DATABASE_URL}
+      # MCP keeps its own small pool instead of Cloud's APPFLOWY_DATABASE_MAX_CONNECTIONS.
+      - APPFLOWY_DATABASE_MAX_CONNECTIONS=${APPFLOWY_MCP_DATABASE_MAX_CONNECTIONS:-8}
+      - APPFLOWY_DATABASE_MIN_CONNECTIONS=${APPFLOWY_MCP_DATABASE_MIN_CONNECTIONS:-1}
+      # At most 16 concurrent tool calls per pooled connection.
+      - APPFLOWY_MCP_MAX_IN_FLIGHT=${APPFLOWY_MCP_MAX_IN_FLIGHT:-128}
+      # Largest request body. A tool call carries what a model writes in one response, well
+      # under 1 MiB, and every call in flight holds its parsed body (at most twice this).
+      - APPFLOWY_MCP_MAX_BODY_BYTES=${APPFLOWY_MCP_MAX_BODY_BYTES:-1048576}
+      - APPFLOWY_S3_USE_MINIO=${APPFLOWY_S3_USE_MINIO}
+      - APPFLOWY_S3_MINIO_URL=${APPFLOWY_S3_MINIO_URL}
+      - APPFLOWY_S3_ACCESS_KEY=${APPFLOWY_S3_ACCESS_KEY}
+      - APPFLOWY_S3_SECRET_KEY=${APPFLOWY_S3_SECRET_KEY}
+      - APPFLOWY_S3_REGION=${APPFLOWY_S3_REGION}
+      - APPFLOWY_S3_PRESIGNED_URL_ENDPOINT=${APPFLOWY_S3_PRESIGNED_URL_ENDPOINT}
+      - APPFLOWY_COLLAB_S3_THRESHOLD=${APPFLOWY_COLLAB_S3_THRESHOLD:-8000}
+      # Preserve an explicitly empty URL when Search is deliberately unconfigured.
+      - APPFLOWY_SEARCH_SERVICE_URL=${APPFLOWY_SEARCH_SERVICE_URL-http://appflowy_search:4002}
+      - APPFLOWY_SEARCH_REQUEST_TIMEOUT_SECS=${APPFLOWY_SEARCH_REQUEST_TIMEOUT_SECS:-10}
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8002/api/ready" ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      appflowy_gotrue:
+        condition: service_healthy
+      appflowy_cloud:
+        condition: service_healthy
     networks:
       - appflowy-network
       - redis-network
@@ -181,17 +441,19 @@ services:
       - minio-network
 
   appflowy_web:
-    restart: on-failure
+    image: appflowyinc/appflowy_web:0.23.4@sha256:e5fc6ef741be74c6f11820ddc852b138cb5ad2def9026d0cb859bf7985f6ee17
     container_name: appflowy_web
-    image: appflowyinc/appflowy_web:0.23.2
+    restart: on-failure
     depends_on:
       appflowy_cloud:
         condition: service_healthy
     environment:
-      APPFLOWY_BASE_URL: ${APPFLOWY_BASE_URL}
-      APPFLOWY_WEB_URL: ${APPFLOWY_WEB_URL}
-      APPFLOWY_GOTRUE_BASE_URL: APPFLOWY_GOTRUE_BASE_URL
-      APPFLOWY_WS_BASE_URL: ${APPFLOWY_WEBSOCKET_BASE_URL}
+      - APPFLOWY_BASE_URL=${APPFLOWY_BASE_URL}
+      - APPFLOWY_GOTRUE_BASE_URL=${APPFLOWY_BASE_URL}/gotrue
+      - APPFLOWY_WS_BASE_URL=${APPFLOWY_WEBSOCKET_BASE_URL}
+      # The MCP origin. Web prefers it to server-info's `mcp_url`, which Cloud leaves out until
+      # it has loaded the MCP policy.
+      - APPFLOWY_MCP_BASE_URL=${APPFLOWY_MCP_BASE_URL-${APPFLOWY_BASE_URL}}
     ports:
       - "127.0.0.1:18087:80"
     networks:
@@ -199,6 +461,11 @@ services:
       - redis-network
       - postgres-network
       - minio-network
+
+volumes:
+  keyword-index-data:
+    name: keyword-index-data
+
 
 networks:
   appflowy-network:
@@ -216,5 +483,3 @@ networks:
   edge-network:
     external: true
     name: edge-network
-
-volumes: {}
