@@ -209,6 +209,8 @@ services:
     networks:
       - appflowy-network
       - postgres-network
+      - redis-network
+      - minio-network
 
   appflowy_ai:
     image: appflowyinc/appflowy_ai:0.23.6@sha256:aad1cf6a1ee4124d6b901fc38842ed6598f9c1b1b19fdd2cbd4297e6eccdfeec
