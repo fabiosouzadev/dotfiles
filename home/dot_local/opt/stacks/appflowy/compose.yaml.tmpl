@@ -91,7 +91,6 @@ services:
       - minio-network
       - edge-network
     
-  
   appflowy_gotrue:
     image: appflowyinc/gotrue:${GOTRUE_VERSION:-0.23.6@sha256:3d3cce39ffeed7a2277a94683f1462dca91822b3be0a5448d18d532faa44cbcc}
     container_name: appflowy_gotrue
@@ -351,101 +350,124 @@ services:
       - postgres-network
       - minio-network
 
-  appflowy_mcp:
-    image: appflowyinc/appflowy_mcp:${APPFLOWY_MCP_VERSION:-0.23.6@sha256:5cb86c5d73606c27c1667ac291b2b4431e759f4027ba4d85f652fa6018676e4e}
-    container_name: appflowy_mcp
+  # appflowy_mcp:
+  #   image: appflowyinc/appflowy_mcp:${APPFLOWY_MCP_VERSION:-0.23.6@sha256:5cb86c5d73606c27c1667ac291b2b4431e759f4027ba4d85f652fa6018676e4e}
+  #   container_name: appflowy_mcp
+  #   restart: on-failure
+  #   # Restore writes only the selected bucket and Redis database here.
+  #   env_file:
+  #     - .env
+    
+  #   # Longer than MCP's shutdown drain: requests in flight (the 60-second request timeout plus
+  #   # 5 s), then 5 s each for its policy watchers and audit queue. Open GET /mcp streams end at
+  #   # once; Docker's 10-second default would kill a running tool call and queued audit events.
+  #   # The timeouts are named in the server's services/appflowy-mcp/src/server.rs
+  #   # (AUDIT_SHUTDOWN_TIMEOUT); ci/test_mcp_configuration.py keeps this value above the drain.
+  #   stop_grace_period: 90s
+    
+  #   environment:
+  #     - APPFLOWY_OUTBOUND_OFF=${APPFLOWY_OUTBOUND_OFF:-false}
+  #     - RUST_LOG=${RUST_LOG:-info}
+  #     - APPFLOWY_APPLICATION_HOST=[::]
+  #     - APPFLOWY_APPLICATION_PORT=8002
+  #     - APPFLOWY_AI_MCP_CLIENT_SECRET=${APPFLOWY_AI_MCP_CLIENT_SECRET:-}
+  #     - APPFLOWY_PRESENTATION_API_URL=http://appflowy_cloud:8000
+  #     - APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS=${APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS:-4}
+  #     # Public origin without /mcp, and the OAuth issuer. When blank, MCP falls back to
+  #     # APPFLOWY_BASE_URL, the same-domain default, for its own origin; Cloud does not, and then
+  #     # advertises no MCP to Web and Desktop.
+  #     - APPFLOWY_MCP_BASE_URL=${APPFLOWY_MCP_BASE_URL-${APPFLOWY_BASE_URL}}
+  #     - APPFLOWY_BASE_URL=${APPFLOWY_BASE_URL}
+  #     # AppFlowy Web serves the browser consent page at /oauth/mcp/authorize.
+  #     - APPFLOWY_WEB_URL=${APPFLOWY_WEB_URL:-${APPFLOWY_BASE_URL}}
+  #     - MCP_ALLOWED_CLIENT_IDS=${MCP_ALLOWED_CLIENT_IDS:-}
+  #     - MCP_ALLOWED_REDIRECT_HOSTS=${MCP_ALLOWED_REDIRECT_HOSTS:-}
+  #     # MCP is on by default and needs a One, Team or Enterprise license; only the Admin
+  #     # console's MCP page turns it off (see deploy.env).
+  #     # Fallbacks for the MCP email allowlist and OAuth per-IP limit; settings saved on that page
+  #     # take precedence. Unset, the server's own defaults apply. Keep appflowy_cloud's
+  #     # APPFLOWY_MCP_* values equal to these.
+  #     - APPFLOWY_MCP_ALLOWED_EMAIL_DOMAINS=${APPFLOWY_MCP_ALLOWED_EMAIL_DOMAINS:-}
+  #     - APPFLOWY_MCP_ALLOWED_EMAILS=${APPFLOWY_MCP_ALLOWED_EMAILS:-}
+  #     - APPFLOWY_MCP_OAUTH_IP_RATE_LIMIT_PER_MINUTE=${APPFLOWY_MCP_OAUTH_IP_RATE_LIMIT_PER_MINUTE:-}
+  #     # Only Nginx reaches the mcp-ingress alias on the dedicated proxy network.
+  #     # An explicitly empty override makes MCP use the socket peer for audit and OAuth limits.
+  #     - APPFLOWY_MCP_TRUSTED_PROXY_CIDRS=${APPFLOWY_MCP_TRUSTED_PROXY_CIDRS-${APPFLOWY_MCP_PROXY_SUBNET:-172.31.255.0/28}}
+  #     # A CDN or load balancer in front of a proxy that appends to X-Forwarded-For (deploy.env).
+  #     # Never applies behind the bundled Nginx, which replaces the header.
+  #     - APPFLOWY_MCP_OUTER_PROXY_CIDRS=${APPFLOWY_MCP_OUTER_PROXY_CIDRS:-}
+  #     # Plugin-directory listing settings (deploy.env); blank publishes nothing.
+  #     - APPFLOWY_MCP_OPENAI_APPS_CHALLENGE=${APPFLOWY_MCP_OPENAI_APPS_CHALLENGE:-}
+  #     - APPFLOWY_MCP_PRIVACY_POLICY_URL=${APPFLOWY_MCP_PRIVACY_POLICY_URL:-}
+  #     - APPFLOWY_MCP_TERMS_OF_SERVICE_URL=${APPFLOWY_MCP_TERMS_OF_SERVICE_URL:-}
+  #     # Allow credentialed browser calls from the public Web origin by default.
+  #     - APPFLOWY_CORS_ALLOWED_ORIGINS=${APPFLOWY_CORS_ALLOWED_ORIGINS:-${APPFLOWY_WEB_URL:-${APPFLOWY_BASE_URL}}}
+  #     # appflowy_cloud's audit fallback; both must agree (see deploy.env).
+  #     - APPFLOWY_AUDIT_ENABLE=${APPFLOWY_AUDIT_ENABLE:-}
+  #     - APPFLOWY_GOTRUE_JWT_SECRET=${GOTRUE_JWT_SECRET}
+  #     - APPFLOWY_GOTRUE_BASE_URL=${APPFLOWY_GOTRUE_BASE_URL}
+  #     # Two literal quotes make MCP verify GoTrue's empty audience.
+  #     - APPFLOWY_GOTRUE_EXPECTED_AUDIENCES=${GOTRUE_JWT_AUD:-""}
+  #     - APPFLOWY_DATABASE_URL=${APPFLOWY_DATABASE_URL}
+  #     # MCP keeps its own small pool instead of Cloud's APPFLOWY_DATABASE_MAX_CONNECTIONS.
+  #     - APPFLOWY_DATABASE_MAX_CONNECTIONS=${APPFLOWY_MCP_DATABASE_MAX_CONNECTIONS:-8}
+  #     - APPFLOWY_DATABASE_MIN_CONNECTIONS=${APPFLOWY_MCP_DATABASE_MIN_CONNECTIONS:-1}
+  #     # At most 16 concurrent tool calls per pooled connection.
+  #     - APPFLOWY_MCP_MAX_IN_FLIGHT=${APPFLOWY_MCP_MAX_IN_FLIGHT:-128}
+  #     # Largest request body. A tool call carries what a model writes in one response, well
+  #     # under 1 MiB, and every call in flight holds its parsed body (at most twice this).
+  #     - APPFLOWY_MCP_MAX_BODY_BYTES=${APPFLOWY_MCP_MAX_BODY_BYTES:-1048576}
+  #     - APPFLOWY_S3_USE_MINIO=${APPFLOWY_S3_USE_MINIO}
+  #     - APPFLOWY_S3_MINIO_URL=${APPFLOWY_S3_MINIO_URL}
+  #     - APPFLOWY_S3_ACCESS_KEY=${APPFLOWY_S3_ACCESS_KEY}
+  #     - APPFLOWY_S3_SECRET_KEY=${APPFLOWY_S3_SECRET_KEY}
+  #     - APPFLOWY_S3_REGION=${APPFLOWY_S3_REGION}
+  #     - APPFLOWY_S3_PRESIGNED_URL_ENDPOINT=${APPFLOWY_S3_PRESIGNED_URL_ENDPOINT}
+  #     - APPFLOWY_COLLAB_S3_THRESHOLD=${APPFLOWY_COLLAB_S3_THRESHOLD:-8000}
+  #     # Preserve an explicitly empty URL when Search is deliberately unconfigured.
+  #     - APPFLOWY_SEARCH_SERVICE_URL=${APPFLOWY_SEARCH_SERVICE_URL-http://appflowy_search:4002}
+  #     - APPFLOWY_SEARCH_REQUEST_TIMEOUT_SECS=${APPFLOWY_SEARCH_REQUEST_TIMEOUT_SECS:-10}
+  #   healthcheck:
+  #     test: [ "CMD", "curl", "-f", "http://localhost:8002/api/ready" ]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 12
+  #     start_period: 30s
+  #   depends_on:
+  #     appflowy_gotrue:
+  #       condition: service_healthy
+  #     appflowy_cloud:
+  #       condition: service_healthy
+  #   ports:
+  #     - "127.0.0.1:18002:8002"
+  #   networks:
+  #     - appflowy-network
+  #     - redis-network
+  #     - postgres-network
+  #     - minio-network
+
+  appflowy-mcp:
+    image: m2n2/appflowy-mcp:latest
+    container_name: appflowy_search
     restart: on-failure
-    # Restore writes only the selected bucket and Redis database here.
     env_file:
       - .env
-    
-    # Longer than MCP's shutdown drain: requests in flight (the 60-second request timeout plus
-    # 5 s), then 5 s each for its policy watchers and audit queue. Open GET /mcp streams end at
-    # once; Docker's 10-second default would kill a running tool call and queued audit events.
-    # The timeouts are named in the server's services/appflowy-mcp/src/server.rs
-    # (AUDIT_SHUTDOWN_TIMEOUT); ci/test_mcp_configuration.py keeps this value above the drain.
-    stop_grace_period: 90s
-    
+
     environment:
-      - APPFLOWY_OUTBOUND_OFF=${APPFLOWY_OUTBOUND_OFF:-false}
-      - RUST_LOG=${RUST_LOG:-info}
-      - APPFLOWY_APPLICATION_HOST=[::]
-      - APPFLOWY_APPLICATION_PORT=8002
-      - APPFLOWY_AI_MCP_CLIENT_SECRET=${APPFLOWY_AI_MCP_CLIENT_SECRET:-}
-      - APPFLOWY_PRESENTATION_API_URL=http://appflowy_cloud:8000
-      - APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS=${APPFLOWY_PRESENTATION_MAX_CONCURRENT_JOBS:-4}
-      # Public origin without /mcp, and the OAuth issuer. When blank, MCP falls back to
-      # APPFLOWY_BASE_URL, the same-domain default, for its own origin; Cloud does not, and then
-      # advertises no MCP to Web and Desktop.
-      - APPFLOWY_MCP_BASE_URL=${APPFLOWY_MCP_BASE_URL-${APPFLOWY_BASE_URL}}
       - APPFLOWY_BASE_URL=${APPFLOWY_BASE_URL}
-      # AppFlowy Web serves the browser consent page at /oauth/mcp/authorize.
-      - APPFLOWY_WEB_URL=${APPFLOWY_WEB_URL:-${APPFLOWY_BASE_URL}}
-      - MCP_ALLOWED_CLIENT_IDS=${MCP_ALLOWED_CLIENT_IDS:-}
-      - MCP_ALLOWED_REDIRECT_HOSTS=${MCP_ALLOWED_REDIRECT_HOSTS:-}
-      # MCP is on by default and needs a One, Team or Enterprise license; only the Admin
-      # console's MCP page turns it off (see deploy.env).
-      # Fallbacks for the MCP email allowlist and OAuth per-IP limit; settings saved on that page
-      # take precedence. Unset, the server's own defaults apply. Keep appflowy_cloud's
-      # APPFLOWY_MCP_* values equal to these.
-      - APPFLOWY_MCP_ALLOWED_EMAIL_DOMAINS=${APPFLOWY_MCP_ALLOWED_EMAIL_DOMAINS:-}
-      - APPFLOWY_MCP_ALLOWED_EMAILS=${APPFLOWY_MCP_ALLOWED_EMAILS:-}
-      - APPFLOWY_MCP_OAUTH_IP_RATE_LIMIT_PER_MINUTE=${APPFLOWY_MCP_OAUTH_IP_RATE_LIMIT_PER_MINUTE:-}
-      # Only Nginx reaches the mcp-ingress alias on the dedicated proxy network.
-      # An explicitly empty override makes MCP use the socket peer for audit and OAuth limits.
-      - APPFLOWY_MCP_TRUSTED_PROXY_CIDRS=${APPFLOWY_MCP_TRUSTED_PROXY_CIDRS-${APPFLOWY_MCP_PROXY_SUBNET:-172.31.255.0/28}}
-      # A CDN or load balancer in front of a proxy that appends to X-Forwarded-For (deploy.env).
-      # Never applies behind the bundled Nginx, which replaces the header.
-      - APPFLOWY_MCP_OUTER_PROXY_CIDRS=${APPFLOWY_MCP_OUTER_PROXY_CIDRS:-}
-      # Plugin-directory listing settings (deploy.env); blank publishes nothing.
-      - APPFLOWY_MCP_OPENAI_APPS_CHALLENGE=${APPFLOWY_MCP_OPENAI_APPS_CHALLENGE:-}
-      - APPFLOWY_MCP_PRIVACY_POLICY_URL=${APPFLOWY_MCP_PRIVACY_POLICY_URL:-}
-      - APPFLOWY_MCP_TERMS_OF_SERVICE_URL=${APPFLOWY_MCP_TERMS_OF_SERVICE_URL:-}
-      # Allow credentialed browser calls from the public Web origin by default.
-      - APPFLOWY_CORS_ALLOWED_ORIGINS=${APPFLOWY_CORS_ALLOWED_ORIGINS:-${APPFLOWY_WEB_URL:-${APPFLOWY_BASE_URL}}}
-      # appflowy_cloud's audit fallback; both must agree (see deploy.env).
-      - APPFLOWY_AUDIT_ENABLE=${APPFLOWY_AUDIT_ENABLE:-}
-      - APPFLOWY_GOTRUE_JWT_SECRET=${GOTRUE_JWT_SECRET}
-      - APPFLOWY_GOTRUE_BASE_URL=${APPFLOWY_GOTRUE_BASE_URL}
-      # Two literal quotes make MCP verify GoTrue's empty audience.
-      - APPFLOWY_GOTRUE_EXPECTED_AUDIENCES=${GOTRUE_JWT_AUD:-""}
-      - APPFLOWY_DATABASE_URL=${APPFLOWY_DATABASE_URL}
-      # MCP keeps its own small pool instead of Cloud's APPFLOWY_DATABASE_MAX_CONNECTIONS.
-      - APPFLOWY_DATABASE_MAX_CONNECTIONS=${APPFLOWY_MCP_DATABASE_MAX_CONNECTIONS:-8}
-      - APPFLOWY_DATABASE_MIN_CONNECTIONS=${APPFLOWY_MCP_DATABASE_MIN_CONNECTIONS:-1}
-      # At most 16 concurrent tool calls per pooled connection.
-      - APPFLOWY_MCP_MAX_IN_FLIGHT=${APPFLOWY_MCP_MAX_IN_FLIGHT:-128}
-      # Largest request body. A tool call carries what a model writes in one response, well
-      # under 1 MiB, and every call in flight holds its parsed body (at most twice this).
-      - APPFLOWY_MCP_MAX_BODY_BYTES=${APPFLOWY_MCP_MAX_BODY_BYTES:-1048576}
-      - APPFLOWY_S3_USE_MINIO=${APPFLOWY_S3_USE_MINIO}
-      - APPFLOWY_S3_MINIO_URL=${APPFLOWY_S3_MINIO_URL}
-      - APPFLOWY_S3_ACCESS_KEY=${APPFLOWY_S3_ACCESS_KEY}
-      - APPFLOWY_S3_SECRET_KEY=${APPFLOWY_S3_SECRET_KEY}
-      - APPFLOWY_S3_REGION=${APPFLOWY_S3_REGION}
-      - APPFLOWY_S3_PRESIGNED_URL_ENDPOINT=${APPFLOWY_S3_PRESIGNED_URL_ENDPOINT}
-      - APPFLOWY_COLLAB_S3_THRESHOLD=${APPFLOWY_COLLAB_S3_THRESHOLD:-8000}
-      # Preserve an explicitly empty URL when Search is deliberately unconfigured.
-      - APPFLOWY_SEARCH_SERVICE_URL=${APPFLOWY_SEARCH_SERVICE_URL-http://appflowy_search:4002}
-      - APPFLOWY_SEARCH_REQUEST_TIMEOUT_SECS=${APPFLOWY_SEARCH_REQUEST_TIMEOUT_SECS:-10}
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8002/api/ready" ]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-      start_period: 30s
-    depends_on:
-      appflowy_gotrue:
-        condition: service_healthy
-      appflowy_cloud:
-        condition: service_healthy
+      - APPFLOWY_EMAIL=${APPFLOWY_EMAIL}
+      - APPFLOWY_PASSWORD=${APPFLOWY_PASSWORD}
+      - APPFLOWY_MCP_TOKENS=[{"token":"sk-full","scopes":[]}]
+
     ports:
-      - "127.0.0.1:18002:8002"
+      - "127.0.0.1:18002:8000"
+    
     networks:
       - appflowy-network
       - redis-network
       - postgres-network
       - minio-network
+    
 
   appflowy_web:
     image: appflowyinc/appflowy_web:0.23.4@sha256:e5fc6ef741be74c6f11820ddc852b138cb5ad2def9026d0cb859bf7985f6ee17
