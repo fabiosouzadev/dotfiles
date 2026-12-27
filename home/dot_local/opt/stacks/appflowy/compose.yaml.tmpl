@@ -197,6 +197,9 @@ services:
       - APPFLOWY_BASE_URL=${APPFLOWY_BASE_URL:-http://localhost}
       - ADMIN_FRONTEND_APPFLOWY_CLOUD_URL=${ADMIN_FRONTEND_APPFLOWY_CLOUD_URL:-http://appflowy_cloud:8000}
 
+    ports:
+      - "127.0.0.1:13000:3000"
+
     depends_on:
       appflowy_gotrue:
         condition: service_healthy
@@ -434,6 +437,8 @@ services:
         condition: service_healthy
       appflowy_cloud:
         condition: service_healthy
+    ports:
+      - "127.0.0.1:18002:8002"
     networks:
       - appflowy-network
       - redis-network
