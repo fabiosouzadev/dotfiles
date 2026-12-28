@@ -4,7 +4,7 @@
 {{- end -}}
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "http://193.123.97.209:20129/v1",
+    "ANTHROPIC_BASE_URL": "https://omniroute.fabiosouzadev.mywire.org/v1",
     "ANTHROPIC_AUTH_TOKEN": "{{ include $omniroute_key | decrypt | trim }}",
     "ANTHROPIC_MODEL": "reasoning",
     "ANTHROPIC_SMALL_FAST_MODEL": "reasoning",
@@ -218,6 +218,13 @@
   "statusLine": {
     "type": "command",
     "command": "\"/home/fabio.souza/.local/share/mise/shims/node\" \"/home/fabio.souza/.claude/hooks/gsd-statusline.js\""
+  },
+  "mcpServers": {
+    "appflowy": {
+      "type": "http",
+      "url": "https://appflowy.fabiosouzadev.mywire.org/mcp",
+      "headers": { "Authorization": "Bearer sk-full" }
+    }
   },
   "permissions": {
     "allow": [
